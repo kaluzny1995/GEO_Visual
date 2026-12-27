@@ -1,5 +1,6 @@
 """Map rendering and area configuration (``config.json`` → ``maps``)."""
 
+import datetime as dt
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -114,6 +115,8 @@ class MapsSection(BaseModel):
         modebar_bgcolor: Plotly modebar background colour.
         modebar_color: Plotly modebar icon colour.
         modebar_active_color: Plotly active modebar icon colour.
+        default_start_date: Default start date of the map event date-range
+            control (clamped to the area view's available date bounds).
         phenomenon_order: Canonical phenomenon ordering.
         phenomena: Per-phenomenon display styles.
         default_style: Fallback phenomenon display style.
@@ -143,6 +146,7 @@ class MapsSection(BaseModel):
     modebar_bgcolor: str = "rgba(0,0,0,0)"
     modebar_color: str = "#94a3b8"
     modebar_active_color: str = "#2dd4bf"
+    default_start_date: dt.date = dt.date(2026, 9, 1)
     phenomenon_order: tuple[str, ...] = ()
     phenomena: dict[str, PhenomenonStyleSection] = Field(default_factory=dict)
     default_style: PhenomenonStyleSection = PhenomenonStyleSection(

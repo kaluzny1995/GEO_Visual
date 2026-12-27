@@ -116,6 +116,7 @@ class TestAppConfig:
         assert cfg.app.version
         assert cfg.maps.resolution == 50
         assert cfg.maps.world_resolution == 110
+        assert cfg.maps.default_start_date.isoformat() == "2026-09-01"
         assert len(cfg.maps.areas) == 9
         assert len(cfg.maps.phenomena) == 8
         assert cfg.timeline.palette
@@ -141,6 +142,7 @@ class TestAppConfig:
         assert cfg.maps.areas == {}
         assert cfg.maps.phenomena == {}
         assert cfg.maps.default_style.emoji == "📍"
+        assert cfg.maps.default_start_date.isoformat() == "2026-09-01"
         assert cfg.timeline.metric_name_overrides == {}
         assert cfg.timeline.aggregations == {}
         assert cfg.timeline.dashboards == {}

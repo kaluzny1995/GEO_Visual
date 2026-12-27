@@ -170,9 +170,14 @@ minimum size and reduced opacity, with neutral tooltip text.
 
 ## Filters
 
-- **Event date range** — defaults to the first and last `event_start_date` in
-  the area view. Both dates are inclusive; the map query selects events whose
-  start date falls inside the range.
+- **Event date range** — defaults its start to `maps.default_start_date` in
+  `config.json` (**2026-09-01**, clamped to the area view's available bounds)
+  and its end to the latest event start date in the view. Both dates are
+  inclusive. The map query includes every event whose event period overlaps
+  the range: `event_start_date` must be on or before the end, and
+  `event_end_date` (or `event_start_date` when the end is empty, for
+  instantaneous events) must be on or after the start. Events wholly outside
+  the selected range are never returned.
 - **Phenomena** — multi-select containing only the categories present in that
   area view. The date-bounds query also returns the available categories, so no
   empty series appear in the selector.
@@ -246,7 +251,9 @@ WHERE latitude IS NOT NULL
 ```
 
 The map query from `sql/phenomenons_map.sql` binds `:start_date` and
-`:end_date` and is capped at 50,000 rows:
+`:end_date`, includes events whose `[event_start_date, event_end_date]`
+interval overlaps the selected range (a NULL end date falls back to the start
+date for instantaneous events), and is capped at 50,000 rows:
 
 ```sql
 WITH main_metric AS (
@@ -279,8 +286,8 @@ WITH main_metric AS (
     FROM {view_name}
     WHERE latitude IS NOT NULL
       AND longitude IS NOT NULL
-      AND event_start_date >= CAST(:start_date AS date)
       AND event_start_date < CAST(:end_date AS date) + INTERVAL '1 day'
+      AND COALESCE(event_end_date, event_start_date) >= CAST(:start_date AS date)
 ),
 ranked AS (
     SELECT main_metric.*,
@@ -329,7 +336,7 @@ follows the [views-only contract](performance.md).
 | File | Role |
 |------|------|
 | `pages/9_United_States_Map.py` … `pages/17_International_Waters_Map.py` | One thin Streamlit page per area |
-| `config.json` (`maps` section) | Map layout colours/resolutions, phenomenon styles, labels, abbreviations and per-area metadata/viewports/country basemap sets |
+| `config.json` (`maps` section) | Map layout colours/resolutions, default date-range start (`maps.default_start_date`), phenomenon styles, labels, abbreviations and per-area metadata/viewports/country basemap sets |
 | `model/config/maps_config.py` | Pydantic models for the `maps` config section |
 | `dashboard/map_configs.py` | Builds the immutable `MapConfig` objects from `config.json` |
 | `dashboard/region_names.py` | Full ISO 3166-1 country names (all codes, incl. territories) and first-level region names used in cards and tooltips |

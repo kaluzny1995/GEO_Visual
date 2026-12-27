@@ -40,6 +40,7 @@
     "modebar_bgcolor": "rgba(0,0,0,0)",
     "modebar_color": "#94a3b8",
     "modebar_active_color": "#2dd4bf",
+    "default_start_date": "2026-09-01",
     "phenomenon_order": [
       "Avalanche",
       "Drought",

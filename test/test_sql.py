@@ -70,6 +70,8 @@ SQL_FILE_CASES += [
             "metric_name = 'surface'",
             "is_main_metric DESC",
             "CASE WHEN is_main_metric THEN metric_name",
+            "event_start_date < CAST(:end_date AS date) + INTERVAL '1 day'",
+            "COALESCE(event_end_date, event_start_date) >= CAST(:start_date AS date)",
         ),
         id="area-map",
     ),

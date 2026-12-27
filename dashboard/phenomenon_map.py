@@ -191,7 +191,7 @@ class PhenomenonStyle:
 
 @dataclass(frozen=True)
 class MapMetadata:
-    """Date bounds and categories available in one area view."""
+    """Event date bounds and categories available in one area view."""
 
     min_date: dt.date
     max_date: dt.date
@@ -285,8 +285,8 @@ def load_map_data(
 
     Args:
         config: Area map configuration.
-        start_date: First event start date to include.
-        end_date: Last event start date to include (inclusive).
+        start_date: First date of the event range to include (inclusive).
+        end_date: Last date of the event range to include (inclusive).
 
     Returns:
         A DataFrame with location, metric, event and hover fields.
@@ -850,10 +850,11 @@ def render_map(config: MapConfig) -> None:
         st.info(f"No phenomena are available in {config.view_name} yet.")
         return
 
+    default_start_date = min(max(MAPS_CONFIG.default_start_date, metadata.min_date), metadata.max_date)
     date_column, category_column = st.columns([1, 1.6])
     date_range = date_column.date_input(
         "Event date range",
-        value=(metadata.min_date, metadata.max_date),
+        value=(default_start_date, metadata.max_date),
         min_value=metadata.min_date,
         max_value=metadata.max_date,
         format="YYYY-MM-DD",

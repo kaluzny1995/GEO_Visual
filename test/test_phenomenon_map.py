@@ -725,6 +725,45 @@ class TestUnitedStatesPage:
         assert not at.exception
         load.assert_called_with(US_CONFIG, selected, selected)
 
+    @pytest.mark.parametrize(
+        ("min_date", "max_date", "expected_start"),
+        [
+            pytest.param(
+                dt.date(2026, 8, 1),
+                dt.date(2026, 12, 27),
+                dt.date(2026, 9, 1),
+                id="configured-default",
+            ),
+            pytest.param(
+                dt.date(2026, 11, 1),
+                dt.date(2026, 11, 3),
+                dt.date(2026, 11, 1),
+                id="clamped-to-view-min",
+            ),
+            pytest.param(
+                dt.date(2026, 8, 1),
+                dt.date(2026, 8, 15),
+                dt.date(2026, 8, 15),
+                id="clamped-to-view-max",
+            ),
+        ],
+    )
+    def test_page_defaults_the_date_range_start_to_the_configured_date(
+        self, min_date: dt.date, max_date: dt.date, expected_start: dt.date
+    ) -> None:
+        """The map date control defaults to maps.default_start_date within view bounds."""
+        metadata = phenomenon_map.MapMetadata(min_date=min_date, max_date=max_date, categories=("Fire",))
+        with (
+            patch.object(phenomenon_map, "load_map_metadata", return_value=metadata),
+            patch.object(phenomenon_map, "cached_query", return_value=raw_map_frame()),
+        ):
+            at = AppTest.from_file(
+                str(Path(__file__).resolve().parents[1] / US_CONFIG.page_path), default_timeout=60
+            ).run()
+
+        assert not at.exception
+        assert at.main.date_input[0].value == (expected_start, max_date)
+
     def test_page_empty_filter_state(self) -> None:
         """Removing every phenomenon leaves a friendly empty state."""
         with page_patches(US_CONFIG, raw_map_frame(), ("Fire",)):

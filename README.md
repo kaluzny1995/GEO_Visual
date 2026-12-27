@@ -154,8 +154,12 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
 - **Russia** — 🇷🇺 `geo.phenomenons_ru_vw`
 - **International waters** — 🌊 `geo.phenomenons_waters_vw`
 
-Every map supports an event date range, dynamic phenomenon categories, a
-framed geo-specific map, per-phenomenon summary cards, emoji markers whose size
+Every map supports an event date range (defaulting to start at
+`maps.default_start_date` = **2026-09-01** in `config.json`; events whose
+`event_start_date`/`event_end_date` interval overlaps the range are shown,
+with an empty end date falling back to the start date for instantaneous
+events), dynamic phenomenon categories, a framed
+geo-specific map, per-phenomenon summary cards, emoji markers whose size
 encodes the normalised main metric, a size/text-colour legend below the map
 and hover details. Earthquakes below 4 Mw are already excluded at the GEO_ETL
 table level. Tooltips use full country and region names, format the main metric

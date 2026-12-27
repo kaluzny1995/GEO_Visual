@@ -2,9 +2,13 @@
 -- The {view_name} placeholder is filled from the map configuration.
 -- Earthquakes below the ETL-level threshold (4 Mw) are already excluded from
 -- geo.union_etl; this query only requires their main magnitude/Mw metric.
+-- An event is included only when its [event_start_date, event_end_date]
+-- interval overlaps the selected range. A NULL event_end_date is treated as
+-- the event's own start date (point/instantaneous event), so events wholly
+-- before or after the range are never shown.
 -- Bind parameters:
---   :start_date     first event start date to include (inclusive)
---   :end_date       last event start date to include (inclusive)
+--   :start_date     first date of the event range (inclusive)
+--   :end_date       last date of the event range (inclusive)
 WITH main_metric AS (
     SELECT event_category,
            event_subcategory,
@@ -35,8 +39,8 @@ WITH main_metric AS (
     FROM {view_name}
     WHERE latitude IS NOT NULL
       AND longitude IS NOT NULL
-      AND event_start_date >= CAST(:start_date AS date)
       AND event_start_date < CAST(:end_date AS date) + INTERVAL '1 day'
+      AND COALESCE(event_end_date, event_start_date) >= CAST(:start_date AS date)
 ),
 ranked AS (
     SELECT main_metric.*,
