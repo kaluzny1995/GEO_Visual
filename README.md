@@ -72,6 +72,7 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
   maps; `dashboard/map_configs.py` keeps each page's view, title, icon, region
   field, projection and zoom settings small and declarative, and
   `dashboard/region_names.py` converts ISO codes to full country/region names
+  (all ISO 3166-1 countries/territories, not only the rows currently loaded)
 - **Value distribution histograms** — each timeline is paired with a 20-bin
   histogram of every raw value for the visible metric series in the selected date range, computed from
   the shared `sql/metrics_distribution.sql` query; MLlib-predicted values are

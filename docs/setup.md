@@ -38,7 +38,7 @@ GEO_Visual/
 │   ├── volcano_timeline.py                 # Volcano dashboard configuration
 │   ├── phenomenon_map.py                   # Shared area map engine
 │   ├── map_configs.py                      # Area view, title, icon, region and projection metadata
-│   ├── region_names.py                     # Full ISO country and first-level region names
+│   ├── region_names.py                     # Full ISO 3166-1 country names (all codes incl. territories) and first-level region names
 │   └── catalog.py                          # Dashboard/map metadata for cards and navigation
 ├── sql/
 │   ├── avalanche_metrics_date_bounds.sql   # Avalanche date picker bounds query

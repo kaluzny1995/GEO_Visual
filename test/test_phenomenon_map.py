@@ -13,7 +13,7 @@ from streamlit.testing.v1 import AppTest
 from dashboard import phenomenon_map
 from dashboard.catalog import MAPS
 from dashboard.map_configs import MAP_CONFIGS, MAP_CONFIGS_BY_KEY, MapConfig
-from dashboard.region_names import country_name, region_name, subdivision_name
+from dashboard.region_names import COUNTRY_NAMES, country_name, region_name, subdivision_name
 
 START_DATE = dt.date(2026, 11, 1)
 END_DATE = dt.date(2026, 11, 3)
@@ -334,6 +334,57 @@ class TestRegionNames:
         assert region_name("US", "ZZ") == "United States"
         assert region_name("ZZ", None) == "International waters"
         assert country_name(None) == ""
+        assert country_name("XX") == ""
+
+    @pytest.mark.parametrize(
+        ("code", "expected"),
+        [
+            ("IE", "Ireland"),
+            ("CI", "Côte d'Ivoire"),
+            ("DZ", "Algeria"),
+            ("FK", "Falkland Islands"),
+            ("GA", "Gabon"),
+            ("MA", "Morocco"),
+            ("RS", "Serbia"),
+            ("TG", "Togo"),
+            ("TM", "Turkmenistan"),
+            ("BV", "Bouvet Island"),
+            ("GS", "South Georgia and the South Sandwich Islands"),
+            ("HM", "Heard Island and McDonald Islands"),
+            ("UM", "United States Minor Outlying Islands"),
+            ("TF", "French Southern Territories"),
+            ("XK", "Kosovo"),
+            ("PS", "Palestine"),
+        ],
+        ids=[
+            "ireland",
+            "cote-divoire",
+            "algeria",
+            "falklands",
+            "gabon",
+            "morocco",
+            "serbia",
+            "togo",
+            "turkmenistan",
+            "bouvet",
+            "south-georgia",
+            "heard-mcdonald",
+            "us-minor-outlying-islands",
+            "french-southern-territories",
+            "kosovo",
+            "palestine",
+        ],
+    )
+    def test_country_names_cover_all_regions_and_territories(self, code: str, expected: str) -> None:
+        """Countries and territories not in the current data still have full display names."""
+        assert country_name(code) == expected
+
+    def test_country_names_cover_the_full_iso_alpha2_set(self) -> None:
+        """The name lookup is not limited to the countries currently available in the database."""
+        assert len(COUNTRY_NAMES) == 251  # 249 ISO 3166-1 alpha-2 codes + XK + ZZ
+        assert all(len(code) == 2 and code.isascii() and code.isupper() for code in COUNTRY_NAMES)
+        assert all(name.strip() for name in COUNTRY_NAMES.values())
+        assert len(set(COUNTRY_NAMES.values())) == len(COUNTRY_NAMES)
 
 
 class TestMapStyles:

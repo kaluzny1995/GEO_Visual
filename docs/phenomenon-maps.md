@@ -44,6 +44,15 @@ because their descriptions change between snapshots). Events that only carry a
 secondary metric stay on the map with no main-metric value, so no location is
 lost.
 
+The nine area views filter `geo.union_etl` by their complete geographic
+country-code sets (see GEO_ETL's [phenomenon views](../../GEO_ETL/docs/etl_jobs/view/phenomenon-views.md));
+the sets include countries and territories with no rows yet, and rows located
+in a country's coastal/territorial waters carry that country's `country_code`
+so they appear on the matching regional map. `dashboard/region_names.py` maps
+the full ISO 3166-1 alpha-2 set (plus `XK` and `ZZ`) to display names, not only
+the codes currently present in the database, so new countries and territories
+render with full names immediately.
+
 ## Page layout
 
 From top to bottom every map page shows:
@@ -311,7 +320,7 @@ follows the [views-only contract](performance.md).
 |------|------|
 | `pages/9_United_States_Map.py` … `pages/17_International_Waters_Map.py` | One thin Streamlit page per area |
 | `dashboard/map_configs.py` | Area metadata: view, page, title, icon, region field and projection |
-| `dashboard/region_names.py` | Full ISO country and first-level region names used in cards and tooltips |
+| `dashboard/region_names.py` | Full ISO 3166-1 country names (all codes, incl. territories) and first-level region names used in cards and tooltips |
 | `dashboard/phenomenon_map.py` | Shared map query, normalisation, cards, text colour scales, size legend, hover text and Plotly figure |
 | `dashboard/catalog.py` | Builds `MAPS` cards from the area configurations |
 | `sql/phenomenons_map.sql` | Shared deduplicated POI query |
@@ -328,8 +337,9 @@ pytest test/test_phenomenon_map.py test/test_sql.py test/test_app.py
 ```
 
 Tests cover metadata loading and category ordering, per-area SQL formatting,
-query parameter forwarding, full country/region names, per-phenomenon intensity
-and emoji size ranges, text colour scales, structured tooltip formatting,
+query parameter forwarding, full country/region names for every ISO 3166-1
+code and territory, per-phenomenon intensity and emoji size ranges, text colour
+scales, structured tooltip formatting,
 percentile/danger filtering, summary-card region fields, the emoji size legend,
 map frames and projections, dateline wrapping, missing-metric markers, empty
 states, the page date filter and every area page through Streamlit's `AppTest`.
