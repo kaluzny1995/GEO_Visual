@@ -70,7 +70,9 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
   sits above the filters
 - **Shared map engine** — `dashboard/phenomenon_map.py` renders all nine area
   maps; `dashboard/map_configs.py` keeps each page's view, title, icon, region
-  field, projection and zoom settings small and declarative, and
+  field, projection, padded viewport and country basemap set small and
+  declarative (regional maps draw only their own countries, so neighbouring
+  land does not leak into the frame), and
   `dashboard/region_names.py` converts ISO codes to full country/region names
   (all ISO 3166-1 countries/territories, not only the rows currently loaded)
 - **Value distribution histograms** — each timeline is paired with a 20-bin

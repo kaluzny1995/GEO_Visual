@@ -15,6 +15,7 @@ import streamlit as st
 import error
 from dashboard.map_configs import MapConfig
 from dashboard.region_names import (
+    COUNTRY_ISO3,
     contains_subdivision_name,
     country_name,
     region_name,
@@ -27,6 +28,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MIN_MAGNITUDE: Final = DB_CONFIG.map_default_min_magnitude
 MAP_MAX_ROWS: Final = DB_CONFIG.map_max_rows
+MAP_RESOLUTION: Final = 50
+WORLD_MAP_RESOLUTION: Final = 110
+MAP_LAND_COLOR: Final = "#1e293b"
+MAP_COUNTRY_LINE_COLOR: Final = "#475569"
 MAP_QUERY_TEMPLATE = load_sql("phenomenons_map")
 MAP_DATE_BOUNDS_QUERY_TEMPLATE = load_sql("phenomenons_map_date_bounds")
 
@@ -705,6 +710,32 @@ def _plot_longitudes(part: pd.DataFrame, config: MapConfig) -> pd.Series:
     return longitude
 
 
+def _country_basemap_trace(config: MapConfig) -> go.Choropleth | None:
+    """Build the basemap trace restricted to the area's countries, if configured.
+
+    A region map renders only its own countries/territories instead of the
+    whole world land layer, so neighbouring areas do not spill over the left
+    and right edges of the frame. The international-waters map leaves
+    ``country_codes`` empty and keeps the full world basemap.
+    """
+    locations = [COUNTRY_ISO3[code] for code in config.country_codes if code in COUNTRY_ISO3]
+    if not locations:
+        return None
+    return go.Choropleth(
+        locations=locations,
+        locationmode="ISO-3",
+        z=[1] * len(locations),
+        zmin=0,
+        zmax=1,
+        colorscale=[[0, MAP_LAND_COLOR], [1, MAP_LAND_COLOR]],
+        marker_line_color=MAP_COUNTRY_LINE_COLOR,
+        marker_line_width=1,
+        showscale=False,
+        hoverinfo="skip",
+        name="Countries",
+    )
+
+
 def build_map_figure(frame: pd.DataFrame, config: MapConfig) -> go.Figure:
     """Build one area phenomenon map.
 
@@ -755,7 +786,8 @@ def build_map_figure(frame: pd.DataFrame, config: MapConfig) -> go.Figure:
                     )
                 )
 
-    if not figure.data:
+    has_phenomena = bool(figure.data)
+    if not has_phenomena:
         figure.add_annotation(
             text="No phenomena match the current filters",
             xref="paper",
@@ -765,20 +797,25 @@ def build_map_figure(frame: pd.DataFrame, config: MapConfig) -> go.Figure:
             showarrow=False,
             font={"color": "#64748b"},
         )
+    elif basemap := _country_basemap_trace(config):
+        figure.add_trace(basemap)
 
+    use_country_basemap = bool(config.country_codes)
     geo_layout: dict[str, object] = {
         "scope": config.scope,
         "projection_type": config.projection,
-        "showland": True,
-        "landcolor": "#1e293b",
+        "resolution": MAP_RESOLUTION if use_country_basemap else WORLD_MAP_RESOLUTION,
+        "showframe": False,
+        "showland": not use_country_basemap,
+        "landcolor": MAP_LAND_COLOR,
         "showocean": True,
         "oceancolor": "#0f172a",
         "showlakes": False,
-        "showcountries": True,
-        "countrycolor": "#475569",
-        "showcoastlines": True,
-        "coastlinecolor": "#475569",
-        "showsubunits": True,
+        "showcountries": not use_country_basemap,
+        "countrycolor": MAP_COUNTRY_LINE_COLOR,
+        "showcoastlines": not use_country_basemap,
+        "coastlinecolor": MAP_COUNTRY_LINE_COLOR,
+        "showsubunits": not use_country_basemap,
         "subunitcolor": "#334155",
         "bgcolor": "rgba(0,0,0,0)",
     }

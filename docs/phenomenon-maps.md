@@ -181,22 +181,27 @@ minimum size and reduced opacity, with neutral tooltip text.
 
 The map query is capped at 50,000 POIs.
 
-## Geographic projections
+## Geographic projections and basemaps
 
-Each area defines its Plotly scope and projection in
-`dashboard/map_configs.py`:
+Each area defines its Plotly scope, projection, viewport and country set in
+`dashboard/map_configs.py`. Regional maps draw **only their own countries and
+territories** as a 50 m-resolution basemap (the same complete ISO country sets
+as the GEO_ETL views), with padded longitude/latitude bounds around every
+country's full borders. Neighbouring countries/areas outside the region are not
+drawn, so their cut-off land does not spill into the left/right edges of the
+frame; the map frame itself is hidden in favour of the shared outer border.
 
-| Area | Scope / projection |
-|------|--------------------|
-| United States | `usa` / `albers usa` |
-| Canada | `north america` / `natural earth`, focused on Canadian longitudes and latitudes |
-| Central & South America | `south america` / `natural earth` |
-| Europe | `europe` / `natural earth` |
-| Africa | `africa` / `natural earth` |
-| Asia | `asia` / `natural earth` |
-| Australia & Oceania | `world` / `equirectangular`, dateline-wrapped and focused on the Pacific |
-| Russia | `world` / `orthographic`, centred on Russia |
-| International waters | `world` / `natural earth` |
+| Area | Scope / projection | Viewport |
+|------|--------------------|----------|
+| United States | `usa` / `albers usa` (USA-only scope) | automatic |
+| Canada | `world` / `natural earth` | `lon (-143, -50)`, `lat (26, 89)` |
+| Central & South America | `world` / `natural earth` | `lon (-168, 54)`, `lat (-63, 87)` |
+| Europe | `world` / `natural earth` | `lon (-39, 48)`, `lat (25, 83.5)` |
+| Africa | `world` / `natural earth` | `lon (-43, 95)`, `lat (-53, 40.5)` |
+| Asia | `world` / `natural earth` | `lon (23, 149)`, `lat (-20.5, 64.5)` |
+| Australia & Oceania | `world` / `equirectangular`, dateline-wrapped | `lon (70, 235)`, `lat (-72.5, 39)` |
+| Russia | `world` / `orthographic`, centred on Russia | automatic |
+| International waters | `world` / `natural earth`, full world basemap | automatic |
 
 Every map adds a visible rectangle around the map area, drawn with a
 `xref="paper"` / `yref="paper"` Plotly shape in a contrasting slate outline.
@@ -319,7 +324,7 @@ follows the [views-only contract](performance.md).
 | File | Role |
 |------|------|
 | `pages/9_United_States_Map.py` … `pages/17_International_Waters_Map.py` | One thin Streamlit page per area |
-| `dashboard/map_configs.py` | Area metadata: view, page, title, icon, region field and projection |
+| `dashboard/map_configs.py` | Area metadata: view, page, title, icon, region field, projection, viewport and country basemap set |
 | `dashboard/region_names.py` | Full ISO 3166-1 country names (all codes, incl. territories) and first-level region names used in cards and tooltips |
 | `dashboard/phenomenon_map.py` | Shared map query, normalisation, cards, text colour scales, size legend, hover text and Plotly figure |
 | `dashboard/catalog.py` | Builds `MAPS` cards from the area configurations |
@@ -338,7 +343,8 @@ pytest test/test_phenomenon_map.py test/test_sql.py test/test_app.py
 
 Tests cover metadata loading and category ordering, per-area SQL formatting,
 query parameter forwarding, full country/region names for every ISO 3166-1
-code and territory, per-phenomenon intensity and emoji size ranges, text colour
+code and territory, regional country basemaps and padded viewports for every
+map, per-phenomenon intensity and emoji size ranges, text colour
 scales, structured tooltip formatting,
 percentile/danger filtering, summary-card region fields, the emoji size legend,
 map frames and projections, dateline wrapping, missing-metric markers, empty

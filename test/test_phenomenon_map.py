@@ -13,7 +13,7 @@ from streamlit.testing.v1 import AppTest
 from dashboard import phenomenon_map
 from dashboard.catalog import MAPS
 from dashboard.map_configs import MAP_CONFIGS, MAP_CONFIGS_BY_KEY, MapConfig
-from dashboard.region_names import COUNTRY_NAMES, country_name, region_name, subdivision_name
+from dashboard.region_names import COUNTRY_ISO3, COUNTRY_NAMES, country_name, region_name, subdivision_name
 
 START_DATE = dt.date(2026, 11, 1)
 END_DATE = dt.date(2026, 11, 3)
@@ -117,6 +117,82 @@ class TestMapConfigs:
         assert US_CONFIG.locations_title == "Phenomenon locations for United States"
         assert US_CONFIG.title == "United States phenomenon map"
         assert "geo.phenomenons_us_vw" in US_CONFIG.description
+
+    def test_every_region_map_defines_its_country_set_for_the_basemap(self) -> None:
+        """Region maps carry the full ISO-2 country set, including territories."""
+        expected_counts = {
+            "ca": 1,
+            "cs_amer": 55,
+            "europe": 51,
+            "africa": 60,
+            "asia": 51,
+            "aus_oc": 29,
+            "ru": 1,
+        }
+
+        for key, expected_count in expected_counts.items():
+            config = MAP_CONFIGS_BY_KEY[key]
+            assert len(config.country_codes) == expected_count
+            assert len(set(config.country_codes)) == expected_count
+            assert all(code in COUNTRY_ISO3 for code in config.country_codes)
+
+        # US uses Plotly's USA-only scope; waters keeps the full world basemap.
+        assert MAP_CONFIGS_BY_KEY["us"].country_codes == ()
+        assert WATERS_CONFIG.country_codes == ()
+
+    @pytest.mark.parametrize(
+        ("key", "lon_range", "lat_range"),
+        [
+            pytest.param("ca", (-143.0, -50.0), (26.0, 89.0), id="canada"),
+            pytest.param("cs_amer", (-168.0, 54.0), (-63.0, 87.0), id="cs-amer"),
+            pytest.param("europe", (-39.0, 48.0), (25.0, 83.5), id="europe"),
+            pytest.param("africa", (-43.0, 95.0), (-53.0, 40.5), id="africa"),
+            pytest.param("asia", (23.0, 149.0), (-20.5, 64.5), id="asia"),
+            pytest.param("aus_oc", (70.0, 235.0), (-72.5, 39.0), id="aus-oc"),
+        ],
+    )
+    def test_region_viewports_frame_every_country_with_padding(
+        self, key: str, lon_range: tuple[float, float], lat_range: tuple[float, float]
+    ) -> None:
+        """Each regional viewport covers the complete country set with margins."""
+        config = MAP_CONFIGS_BY_KEY[key]
+
+        assert config.scope == "world"
+        assert config.lon_range == lon_range
+        assert config.lat_range == lat_range
+        assert config.lon_range[0] < config.lon_range[1]
+        assert config.lat_range[0] < config.lat_range[1]
+
+    @pytest.mark.parametrize(
+        ("key", "latitude", "longitude"),
+        [
+            pytest.param("ca", 83.1, -141.0, id="canada-northwest"),
+            pytest.param("ca", 47.5, -52.6, id="newfoundland"),
+            pytest.param("cs_amer", 32.7, -117.1, id="mexico-northwest"),
+            pytest.param("cs_amer", 14.5, -86.7, id="central-america"),
+            pytest.param("cs_amer", -55.9, -67.4, id="south-america-south"),
+            pytest.param("cs_amer", 83.6, -30.0, id="greenland"),
+            pytest.param("europe", 39.0, -31.3, id="azores"),
+            pytest.param("europe", 27.7, -18.2, id="canary-islands"),
+            pytest.param("europe", 80.8, 20.0, id="svalbard"),
+            pytest.param("europe", 48.0, 40.2, id="ukraine-east"),
+            pytest.param("africa", 14.8, -25.4, id="cape-verde"),
+            pytest.param("africa", -49.7, 77.6, id="french-southern-territories"),
+            pytest.param("asia", 35.8, 26.0, id="turkey-west"),
+            pytest.param("asia", 45.5, 145.8, id="japan-east"),
+            pytest.param("asia", -10.9, 141.0, id="indonesia-south-east"),
+            pytest.param("aus_oc", -53.2, 73.3, id="heard-mcdonald"),
+            pytest.param("aus_oc", -25.1, -130.1, id="pitcairn"),
+        ],
+    )
+    def test_region_viewports_contain_country_extremes(self, key: str, latitude: float, longitude: float) -> None:
+        """Every regional viewport includes the country borders on all four sides."""
+        config = MAP_CONFIGS_BY_KEY[key]
+        longitude = longitude + 360.0 if config.wrap_longitude and longitude < 0 else longitude
+
+        assert config.lon_range is not None and config.lat_range is not None
+        assert config.lon_range[0] < longitude < config.lon_range[1]
+        assert config.lat_range[0] < latitude < config.lat_range[1]
 
 
 class TestLoadMapMetadata:
@@ -386,6 +462,11 @@ class TestRegionNames:
         assert all(name.strip() for name in COUNTRY_NAMES.values())
         assert len(set(COUNTRY_NAMES.values())) == len(COUNTRY_NAMES)
 
+    def test_iso3_lookup_covers_every_mappable_country(self) -> None:
+        """Every named country except the international-waters marker has an ISO-3 code."""
+        assert set(COUNTRY_ISO3) == set(COUNTRY_NAMES) - {"ZZ"}
+        assert all(len(code) == 3 and code.isascii() and code.isupper() for code in COUNTRY_ISO3.values())
+
 
 class TestMapStyles:
     """Tests for per-phenomenon marker sizes and the legend content."""
@@ -485,13 +566,42 @@ class TestBuildMapFigure:
         """Different areas use their configured projection and viewport."""
         canada = phenomenon_map.build_map_figure(load_frame(), MAP_CONFIGS_BY_KEY["ca"])
         russia = phenomenon_map.build_map_figure(load_frame(), MAP_CONFIGS_BY_KEY["ru"])
+        europe = phenomenon_map.build_map_figure(load_frame(), MAP_CONFIGS_BY_KEY["europe"])
 
-        assert canada.layout.geo.scope == "north america"
-        assert tuple(canada.layout.geo.lonaxis.range) == (-141.0, -52.0)
-        assert tuple(canada.layout.geo.lataxis.range) == (41.0, 84.0)
+        assert canada.layout.geo.scope == "world"
+        assert tuple(canada.layout.geo.lonaxis.range) == (-143.0, -50.0)
+        assert tuple(canada.layout.geo.lataxis.range) == (26.0, 89.0)
         assert russia.layout.geo.projection.type == "orthographic"
         assert russia.layout.geo.projection.rotation.lon == 100.0
         assert russia.layout.geo.projection.rotation.lat == 60.0
+        assert europe.layout.geo.scope == "world"
+        assert tuple(europe.layout.geo.lonaxis.range) == (-39.0, 48.0)
+        assert europe.layout.geo.showframe is False
+
+    def test_region_map_draws_only_its_own_countries_as_basemap(self) -> None:
+        """The basemap trace contains only the region's countries, hiding neighbours."""
+        config = MAP_CONFIGS_BY_KEY["europe"]
+        figure = phenomenon_map.build_map_figure(load_frame(), config)
+
+        basemap = figure.data[-1]
+        assert basemap.type == "choropleth"
+        assert basemap.locationmode == "ISO-3"
+        assert set(basemap.locations) == {COUNTRY_ISO3[code] for code in config.country_codes}
+        assert basemap.hoverinfo == "skip"
+        assert basemap.showscale is False
+        assert figure.layout.geo.showland is False
+        assert figure.layout.geo.showcountries is False
+        assert figure.layout.geo.showcoastlines is False
+        assert figure.layout.geo.resolution == phenomenon_map.MAP_RESOLUTION
+
+    def test_waters_map_keeps_the_full_world_basemap(self) -> None:
+        """The international-waters map still shows the whole world land layer."""
+        figure = phenomenon_map.build_map_figure(load_frame(), WATERS_CONFIG)
+
+        assert all(trace.type != "choropleth" for trace in figure.data)
+        assert figure.layout.geo.showland is True
+        assert figure.layout.geo.showcountries is True
+        assert figure.layout.geo.resolution == phenomenon_map.WORLD_MAP_RESOLUTION
 
     def test_wraps_longitudes_for_dateline_projections(self) -> None:
         """Australia & Oceania points east of the dateline stay on one map."""
