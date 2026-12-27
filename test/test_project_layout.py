@@ -79,7 +79,7 @@ def test_streamlit_theme_is_dark_and_committed() -> None:
         "pages/7_Storm_Timeline.py",
         "pages/8_Volcano_Timeline.py",
         "pages/9_United_States_Map.py",
-        "pages/10_Canada_Map.py",
+        "pages/10_Canada_Greenland_Map.py",
         "pages/11_Central_South_America_Map.py",
         "pages/12_Europe_Map.py",
         "pages/13_Africa_Map.py",

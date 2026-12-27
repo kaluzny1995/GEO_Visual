@@ -118,11 +118,23 @@ class TestMapConfigs:
         assert US_CONFIG.title == "United States phenomenon map"
         assert "geo.phenomenons_us_vw" in US_CONFIG.description
 
+    def test_canada_and_greenland_map_metadata(self) -> None:
+        """The Canadian map is labelled Canada & Greenland and covers both countries."""
+        config = MAP_CONFIGS_BY_KEY["ca"]
+
+        assert config.nav_label == "Canada & Greenland"
+        assert config.title == "Canada & Greenland phenomenon map"
+        assert config.locations_title == "Phenomenon locations for Canada & Greenland"
+        assert config.fallback_region == "Canada & Greenland"
+        assert "across Canada & Greenland" in config.description
+        assert config.country_codes == ("CA", "GL")
+        assert "GL" not in MAP_CONFIGS_BY_KEY["cs_amer"].country_codes
+
     def test_every_region_map_defines_its_country_set_for_the_basemap(self) -> None:
         """Region maps carry the full ISO-2 country set, including territories."""
         expected_counts = {
-            "ca": 1,
-            "cs_amer": 55,
+            "ca": 2,
+            "cs_amer": 54,
             "europe": 51,
             "africa": 60,
             "asia": 51,
@@ -143,8 +155,8 @@ class TestMapConfigs:
     @pytest.mark.parametrize(
         ("key", "lon_range", "lat_range"),
         [
-            pytest.param("ca", (-143.0, -50.0), (26.0, 89.0), id="canada"),
-            pytest.param("cs_amer", (-168.0, 54.0), (-63.0, 87.0), id="cs-amer"),
+            pytest.param("ca", (-146.0, -8.0), (26.0, 89.0), id="canada-greenland"),
+            pytest.param("cs_amer", (-138.0, 24.0), (-63.0, 48.0), id="cs-amer"),
             pytest.param("europe", (-39.0, 48.0), (25.0, 83.5), id="europe"),
             pytest.param("africa", (-43.0, 95.0), (-53.0, 40.5), id="africa"),
             pytest.param("asia", (23.0, 149.0), (-20.5, 64.5), id="asia"),
@@ -168,10 +180,10 @@ class TestMapConfigs:
         [
             pytest.param("ca", 83.1, -141.0, id="canada-northwest"),
             pytest.param("ca", 47.5, -52.6, id="newfoundland"),
+            pytest.param("ca", 83.6, -30.0, id="greenland"),
             pytest.param("cs_amer", 32.7, -117.1, id="mexico-northwest"),
             pytest.param("cs_amer", 14.5, -86.7, id="central-america"),
             pytest.param("cs_amer", -55.9, -67.4, id="south-america-south"),
-            pytest.param("cs_amer", 83.6, -30.0, id="greenland"),
             pytest.param("europe", 39.0, -31.3, id="azores"),
             pytest.param("europe", 27.7, -18.2, id="canary-islands"),
             pytest.param("europe", 80.8, 20.0, id="svalbard"),
@@ -569,7 +581,7 @@ class TestBuildMapFigure:
         europe = phenomenon_map.build_map_figure(load_frame(), MAP_CONFIGS_BY_KEY["europe"])
 
         assert canada.layout.geo.scope == "world"
-        assert tuple(canada.layout.geo.lonaxis.range) == (-143.0, -50.0)
+        assert tuple(canada.layout.geo.lonaxis.range) == (-146.0, -8.0)
         assert tuple(canada.layout.geo.lataxis.range) == (26.0, 89.0)
         assert russia.layout.geo.projection.type == "orthographic"
         assert russia.layout.geo.projection.rotation.lon == 100.0

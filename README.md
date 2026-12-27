@@ -17,9 +17,9 @@ and nine area phenomenon maps. The timeline dashboards cover avalanche,
 drought, earthquake, fire, flood, iceberg, storm and volcano; each pairs a
 daily-snapshot **timeline** from the matching `geo.metrics_*_vw` view with a
 **value distribution histogram**, one pair per metric. The maps plot POIs from
-the `geo.phenomenons_<area>_vw` views for the United States, Canada, Central &
-South America, Europe, Africa, Asia, Australia & Oceania, Russia and
-international waters. Supabase connection helpers, a shared sidebar and
+the `geo.phenomenons_<area>_vw` views for the United States, Canada &
+Greenland, Central & South America, Europe, Africa, Asia, Australia & Oceania,
+Russia and international waters. Supabase connection helpers, a shared sidebar and
 performance guardrails are used by every page and are ready for the remaining
 data exploration and data-quality pages.
 
@@ -69,12 +69,14 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
   sits below each map and the **Phenomenon locations for &lt;area&gt;** heading
   sits above the filters
 - **Shared map engine** — `dashboard/phenomenon_map.py` renders all nine area
-  maps; `dashboard/map_configs.py` keeps each page's view, title, icon, region
-  field, projection, padded viewport and country basemap set small and
-  declarative (regional maps draw only their own countries, so neighbouring
-  land does not leak into the frame), and
-  `dashboard/region_names.py` converts ISO codes to full country/region names
-  (all ISO 3166-1 countries/territories, not only the rows currently loaded)
+  maps; `config.json` (`maps` section, typed by `model/config/maps_config.py`)
+  keeps map colours/resolutions, phenomenon styles/labels and each page's
+  view, title, icon, region field, projection, padded viewport and country
+  basemap set small and declarative (`dashboard/map_configs.py` loads them;
+  regional maps draw only their own countries, so neighbouring land does not
+  leak into the frame), and `dashboard/region_names.py` converts ISO codes to
+  full country/region names (all ISO 3166-1 countries/territories, not only the
+  rows currently loaded)
 - **Value distribution histograms** — each timeline is paired with a 20-bin
   histogram of every raw value for the visible metric series in the selected date range, computed from
   the shared `sql/metrics_distribution.sql` query; MLlib-predicted values are
@@ -84,8 +86,10 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
   diamonds with dashed segments and a **Show predicted values** checkbox, while
   the **Observations** KPI stays observed-only
 - **Shared timeline engine** — `dashboard/metrics_timeline.py` renders all eight
-  timeline/distribution dashboards; per-view configurations and SQL scripts keep
-  the page code small
+  timeline/distribution dashboards; SQL scripts and the `timeline` section of
+  `config.json` (palette, predicted colour, metric labels, aggregations and
+  per-dashboard page/card metadata, notes and hidden metrics) keep the page
+  code small
 - **Supabase connectivity** — SQLAlchemy 2.0 sync engine with the psycopg 3 driver,
   credentials from `.env`, TLS enforced and prepared statements disabled for the
   Supabase transaction pooler
@@ -99,8 +103,8 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
   bounded query cache shared by the dashboard pages
 - **Large-data guardrails** — every query has a row cap and a PostgreSQL statement
   timeout, and `cached_query()` caches only bounded, chart-sized results
-- **Typed configuration** — Pydantic models for `config.json` and `SUPABASE_DB_*`
-  environment variables
+- **Typed configuration** — Pydantic models for `config.json` (app, database,
+  maps and timeline sections) and `SUPABASE_DB_*` environment variables
 - **Dark themed UI** — shared Streamlit dark theme in `.streamlit/config.toml`
   with contrast-checked text, links, code blocks and a chart/map palette that
   stays readable on the dark background
@@ -141,7 +145,7 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
 ## Maps
 
 - **United States** — 🇺🇸 `geo.phenomenons_us_vw`
-- **Canada** — 🇨🇦 `geo.phenomenons_ca_vw`
+- **Canada & Greenland** — 🇨🇦 `geo.phenomenons_ca_vw`
 - **Central & South America** — 🌎 `geo.phenomenons_cs_amer_vw`
 - **Europe** — 🇪🇺 `geo.phenomenons_europe_vw`
 - **Africa** — 🌍 `geo.phenomenons_africa_vw`

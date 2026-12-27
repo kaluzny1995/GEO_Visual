@@ -25,11 +25,13 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import error
+from model.config.app_config import AppConfig
 from utils.database import DB_CONFIG, cached_query
 from utils.sql import load_sql
 
 logger = logging.getLogger(__name__)
 
+TIMELINE_CONFIG = AppConfig.from_json().timeline
 DISTRIBUTION_QUERY_TEMPLATE = load_sql("metrics_distribution")
 DISTRIBUTION_MAX_ROWS: Final = DB_CONFIG.distribution_max_rows
 
@@ -65,17 +67,13 @@ class DashboardConfig:
     hidden_metrics: tuple[tuple[str, str | None], ...] = ()
 
 
-PALETTE: Final = ("#2dd4bf", "#fbbf24", "#60a5fa", "#fb7185", "#a78bfa", "#38bdf8")
-PREDICTED_COLOR: Final = "#f472b6"
+PALETTE: Final = TIMELINE_CONFIG.palette
+"""Colour cycle for metric series (configured in ``config.json``)."""
+PREDICTED_COLOR: Final = TIMELINE_CONFIG.predicted_color
 """High-contrast pink used only for ML-predicted values and line segments."""
 
 #: Display names for abbreviations that should not be title-cased.
-METRIC_NAME_OVERRIDES: Final[dict[str, str]] = {
-    "dist2land": "Distance to Land",
-    "nst": "NST",
-    "vei": "VEI",
-    "vnum": "Volcano Number",
-}
+METRIC_NAME_OVERRIDES: Final[dict[str, str]] = dict(TIMELINE_CONFIG.metric_name_overrides)
 
 
 @dataclass(frozen=True)
@@ -98,12 +96,40 @@ class Aggregation:
 
 
 AGGREGATIONS: Final[dict[str, Aggregation]] = {
-    "mean": Aggregation("mean", "Mean", "mean_value", ".3g", "Mean of all recorded values per snapshot"),
-    "median": Aggregation("median", "Median", "median_value", ".3g", "Median of all recorded values per snapshot"),
-    "max": Aggregation("max", "Maximum", "max_value", ".3g", "Highest recorded value per snapshot"),
-    "sum": Aggregation("sum", "Total", "sum_value", ".3g", "Sum of all recorded values per snapshot"),
-    "count": Aggregation("count", "Observations", "observation_count", ",.0f", "Rows recorded per snapshot"),
+    key: Aggregation(
+        key=key,
+        label=section.label,
+        column=section.column,
+        value_format=section.value_format,
+        description=section.description,
+    )
+    for key, section in TIMELINE_CONFIG.aggregations.items()
 }
+
+
+def load_dashboard(key: str) -> DashboardConfig:
+    """Build one dashboard configuration from ``config.json`` and its SQL files.
+
+    Args:
+        key: Dashboard key, matching both a ``timeline.dashboards`` entry and
+            the ``geo.metrics_<key>_vw`` view / ``<key>_metrics_*.sql`` scripts.
+
+    Returns:
+        The immutable :class:`DashboardConfig` for the dashboard.
+    """
+    section = TIMELINE_CONFIG.dashboards[key]
+    return DashboardConfig(
+        key=key,
+        view_name=f"geo.metrics_{key}_vw",
+        page_title=section.page_title,
+        page_icon=section.page_icon,
+        description=section.description,
+        date_bounds_query=load_sql(f"{key}_metrics_date_bounds"),
+        timeline_query=load_sql(f"{key}_metrics_timeline"),
+        note_metric=section.note_metric,
+        note=section.note,
+        hidden_metrics=section.hidden_metrics,
+    )
 
 
 def load_date_bounds(config: DashboardConfig) -> tuple[dt.date, dt.date] | None:

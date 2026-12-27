@@ -21,17 +21,20 @@ from dashboard.region_names import (
     region_name,
     subdivision_name,
 )
+from model.config.app_config import AppConfig
+from model.config.maps_config import PhenomenonStyleSection
 from utils.database import DB_CONFIG, cached_query
 from utils.sql import load_sql
 
 logger = logging.getLogger(__name__)
 
+MAPS_CONFIG = AppConfig.from_json().maps
 DEFAULT_MIN_MAGNITUDE: Final = DB_CONFIG.map_default_min_magnitude
 MAP_MAX_ROWS: Final = DB_CONFIG.map_max_rows
-MAP_RESOLUTION: Final = 50
-WORLD_MAP_RESOLUTION: Final = 110
-MAP_LAND_COLOR: Final = "#1e293b"
-MAP_COUNTRY_LINE_COLOR: Final = "#475569"
+MAP_RESOLUTION: Final = MAPS_CONFIG.resolution
+WORLD_MAP_RESOLUTION: Final = MAPS_CONFIG.world_resolution
+MAP_LAND_COLOR: Final = MAPS_CONFIG.land_color
+MAP_COUNTRY_LINE_COLOR: Final = MAPS_CONFIG.country_line_color
 MAP_QUERY_TEMPLATE = load_sql("phenomenons_map")
 MAP_DATE_BOUNDS_QUERY_TEMPLATE = load_sql("phenomenons_map_date_bounds")
 
@@ -196,59 +199,29 @@ class MapMetadata:
     categories: tuple[str, ...]
 
 
-PHENOMENON_ORDER: Final = (
-    "Avalanche",
-    "Drought",
-    "Earthquake",
-    "Fire",
-    "Flood",
-    "Iceberg",
-    "Storm",
-    "Volcano",
-)
+def _phenomenon_style(style: PhenomenonStyleSection) -> PhenomenonStyle:
+    """Convert one configured phenomenon style into the local dataclass."""
+    return PhenomenonStyle(
+        emoji=style.emoji,
+        metric_name=style.metric_name,
+        metric_unit=style.metric_unit,
+        min_size=style.min_size,
+        max_size=style.max_size,
+        colors=style.colors,
+    )
+
+
+PHENOMENON_ORDER: Final = MAPS_CONFIG.phenomenon_order
 
 PHENOMENA: Final[dict[str, PhenomenonStyle]] = {
-    "Avalanche": PhenomenonStyle("❄️", "size", "destructive size class", 10, 20, ("#e0f2fe", "#38bdf8", "#2563eb")),
-    "Drought": PhenomenonStyle("🌵", "area", "km²", 12, 22, ("#fef3c7", "#fbbf24", "#d97706")),
-    "Earthquake": PhenomenonStyle("🏚️", "magnitude", "Mw", 6, 14, ("#ede9fe", "#a78bfa", "#7c3aed")),
-    "Fire": PhenomenonStyle("🔥", "area", "km²", 9, 18, ("#fef9c3", "#fb923c", "#ef4444")),
-    "Flood": PhenomenonStyle("🌊", "discharge", "m³/s", 10, 21, ("#cffafe", "#22d3ee", "#3b82f6")),
-    "Iceberg": PhenomenonStyle("🧊", "surface", "N/m²", 13, 23, ("#ecfeff", "#67e8f9", "#06b6d4")),
-    "Storm": PhenomenonStyle("⛈️", "wind speed", "km/h", 11, 21, ("#ccfbf1", "#2dd4bf", "#0d9488")),
-    "Volcano": PhenomenonStyle("🌋", "vei", "VEI", 12, 24, ("#fde68a", "#fb923c", "#f43f5e")),
+    name: _phenomenon_style(style) for name, style in MAPS_CONFIG.phenomena.items()
 }
 
-DEFAULT_STYLE: Final = PhenomenonStyle("📍", "metric", "", 8, 18, ("#cbd5e1", "#94a3b8", "#475569"))
+DEFAULT_STYLE: Final = _phenomenon_style(MAPS_CONFIG.default_style)
 
-FIELD_LABELS: Final[dict[str, str]] = {
-    "area": "Area",
-    "baseline_days": "Baseline days",
-    "baseline_end": "Baseline end",
-    "baseline_start": "Baseline start",
-    "casualties": "Casualties",
-    "damage": "Damage",
-    "depth": "Depth",
-    "direction": "Direction",
-    "discharge": "Discharge",
-    "dist2land": "Distance to land",
-    "exceedance_ratio": "Exceedance ratio",
-    "geometry_count": "Geometry count",
-    "gust": "Gust",
-    "landfall": "Landfall",
-    "magnitude": "Magnitude",
-    "nst": "Stations",
-    "percent_contained": "Percent contained",
-    "pressure": "Pressure",
-    "saffir_simpson": "Saffir-Simpson",
-    "size": "Size",
-    "speed": "Speed",
-    "surface": "Surface",
-    "threshold": "Threshold",
-    "threshold_exceeded": "Threshold exceeded",
-    "vei": "VEI",
-    "vnum": "Volcano number",
-    "wind speed": "Wind speed",
-}
+FIELD_LABELS: Final[dict[str, str]] = dict(MAPS_CONFIG.field_labels)
+
+PLACE_ABBREVIATIONS: Final[dict[str, str]] = dict(MAPS_CONFIG.place_abbreviations)
 
 
 def _style(category: str) -> PhenomenonStyle:
@@ -436,13 +409,6 @@ def _string_value(value: object, default: str) -> str:
     return default
 
 
-PLACE_ABBREVIATIONS: Final[dict[str, str]] = {
-    "DRC": "Democratic Republic of the Congo",
-    "UK": "United Kingdom",
-    "USA": "United States",
-}
-
-
 def _replace_region_codes(text: str, country_code: object, state_province: object) -> str:
     """Replace country, abbreviation and region codes in safe display positions."""
     for abbreviation, full_name in PLACE_ABBREVIATIONS.items():
@@ -543,11 +509,12 @@ def _interpolate_color(style: PhenomenonStyle, position: float) -> str:
 
 def _metric_text_color(style: PhenomenonStyle, intensity: object) -> str:
     """Return the metric-scale text colour for one point's intensity."""
+    neutral = DEFAULT_STYLE.colors[0]
     if not isinstance(intensity, Real):
-        return "#cbd5e1"
+        return neutral
     value = float(intensity)
     if pd.isna(value):
-        return "#cbd5e1"
+        return neutral
     return _interpolate_color(style, value)
 
 
@@ -592,7 +559,7 @@ def _summary_cards_html(frame: pd.DataFrame, config: MapConfig) -> str:
         values = part["metric_value"].dropna()
         if values.empty:
             mean_value = "No values"
-            mean_color = "#94a3b8"
+            mean_color = MAPS_CONFIG.modebar_color
         else:
             mean = float(values.mean())
             mean_value = f"{_format_metric_value(mean)} {style.metric_unit}".rstrip()
@@ -795,7 +762,7 @@ def build_map_figure(frame: pd.DataFrame, config: MapConfig) -> go.Figure:
             x=0.5,
             y=0.5,
             showarrow=False,
-            font={"color": "#64748b"},
+            font={"color": MAPS_CONFIG.frame_color},
         )
     elif basemap := _country_basemap_trace(config):
         figure.add_trace(basemap)
@@ -809,14 +776,14 @@ def build_map_figure(frame: pd.DataFrame, config: MapConfig) -> go.Figure:
         "showland": not use_country_basemap,
         "landcolor": MAP_LAND_COLOR,
         "showocean": True,
-        "oceancolor": "#0f172a",
+        "oceancolor": MAPS_CONFIG.ocean_color,
         "showlakes": False,
         "showcountries": not use_country_basemap,
         "countrycolor": MAP_COUNTRY_LINE_COLOR,
         "showcoastlines": not use_country_basemap,
         "coastlinecolor": MAP_COUNTRY_LINE_COLOR,
         "showsubunits": not use_country_basemap,
-        "subunitcolor": "#334155",
+        "subunitcolor": MAPS_CONFIG.subunit_color,
         "bgcolor": "rgba(0,0,0,0)",
     }
     if config.lon_range is not None:
@@ -826,26 +793,40 @@ def build_map_figure(frame: pd.DataFrame, config: MapConfig) -> go.Figure:
     if config.rotation is not None:
         geo_layout["projection_rotation"] = {"lon": config.rotation[0], "lat": config.rotation[1]}
     figure.update_geos(**geo_layout)
+    margin = MAPS_CONFIG.margin
     figure.update_layout(
-        height=680,
-        margin={"l": 10, "r": 10, "t": 10, "b": 10},
+        height=MAPS_CONFIG.height,
+        margin={"l": margin, "r": margin, "t": margin, "b": margin},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font={"family": "sans serif", "size": 13, "color": "#e2e8f0"},
+        font={
+            "family": MAPS_CONFIG.font_family,
+            "size": MAPS_CONFIG.font_size,
+            "color": MAPS_CONFIG.font_color,
+        },
         hovermode="closest",
-        hoverlabel={"bgcolor": "#1e293b", "bordercolor": "#334155", "font": {"color": "#e2e8f0"}},
+        hoverlabel={
+            "bgcolor": MAPS_CONFIG.hover_bgcolor,
+            "bordercolor": MAPS_CONFIG.hover_border_color,
+            "font": {"color": MAPS_CONFIG.font_color},
+        },
         showlegend=False,
-        modebar={"bgcolor": "rgba(0,0,0,0)", "color": "#94a3b8", "activecolor": "#2dd4bf"},
+        modebar={
+            "bgcolor": MAPS_CONFIG.modebar_bgcolor,
+            "color": MAPS_CONFIG.modebar_color,
+            "activecolor": MAPS_CONFIG.modebar_active_color,
+        },
     )
+    inset = MAPS_CONFIG.frame_inset
     figure.add_shape(
         type="rect",
         xref="paper",
         yref="paper",
-        x0=0.002,
-        x1=0.998,
-        y0=0.002,
-        y1=0.998,
-        line={"color": "#64748b", "width": 1.5},
+        x0=inset,
+        x1=1.0 - inset,
+        y0=inset,
+        y1=1.0 - inset,
+        line={"color": MAPS_CONFIG.frame_color, "width": MAPS_CONFIG.frame_width},
         fillcolor="rgba(0,0,0,0)",
         layer="below",
     )

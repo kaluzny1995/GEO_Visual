@@ -152,7 +152,7 @@ GEO_ETL's base or `_etl` tables.
 | File | Role |
 |------|------|
 | `pages/1_Avalanche_Timeline.py` | Streamlit page entry — page config, shared sidebar, render call |
-| `dashboard/avalanche_timeline.py` | Avalanche `DashboardConfig` (view, title, SQL, no-rating note) |
+| `dashboard/avalanche_timeline.py` | Avalanche `DashboardConfig` entry loaded from `config.json` (`timeline.dashboards.avalanche`: title, icon, card text, no-rating note) and SQL |
 | `dashboard/metrics_timeline.py` | Shared timeline and distribution engine, aggregation metadata and Plotly figures |
 | `dashboard/catalog.py` | Dashboard metadata for the welcome cards and sidebar navigation |
 | `sql/avalanche_metrics_date_bounds.sql` | Date picker bounds query |

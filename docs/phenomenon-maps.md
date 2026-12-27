@@ -8,7 +8,7 @@ frame and hover tooltip.
 | Page | View | Icon |
 |------|------|------|
 | United States | `geo.phenomenons_us_vw` | 🇺🇸 |
-| Canada | `geo.phenomenons_ca_vw` | 🇨🇦 |
+| Canada & Greenland | `geo.phenomenons_ca_vw` | 🇨🇦 |
 | Central & South America | `geo.phenomenons_cs_amer_vw` | 🌎 |
 | Europe | `geo.phenomenons_europe_vw` | 🇪🇺 |
 | Africa | `geo.phenomenons_africa_vw` | 🌍 |
@@ -76,7 +76,7 @@ Each selected phenomenon gets a card above the map containing:
 - **Mean main metric** — the mean of the phenomenon's main metric with its unit
 - **Top region** — the configured geographic column with the highest POI count:
   - United States: `state_province` (label **Top state**)
-  - Canada: `state_province` (label **Top province**)
+  - Canada & Greenland: `state_province` (label **Top province**)
   - Russia: `state_province` (label **Top region**)
   - Central & South America, Europe, Africa, Asia and Australia & Oceania:
     `country_code` (label **Top country**)
@@ -121,7 +121,7 @@ minimum emoji size.
 | 🌋 | Volcano | `vei` | VEI | 12–24 px |
 
 The ranges are configured individually per phenomenon in
-`dashboard/phenomenon_map.py` (`PhenomenonStyle.min_size` / `max_size`), so
+`config.json` (`maps.phenomena.<phenomenon>.min_size` / `max_size`), so
 dense layers such as earthquakes can use smaller emojis while icebergs and
 volcanoes remain prominent.
 
@@ -150,7 +150,8 @@ dark theme. The scale is applied to text, not to the emoji glyphs:
   bar
 
 Because every metric has its own normalisation, the same 0–1 position uses the
-same palette within a metric. The palettes are:
+same palette within a metric. The palettes are defined in
+`config.json` (`maps.phenomena.<phenomenon>.colors`):
 
 | Phenomenon | Low | Middle | High |
 |------------|-----|--------|------|
@@ -184,18 +185,21 @@ The map query is capped at 50,000 POIs.
 ## Geographic projections and basemaps
 
 Each area defines its Plotly scope, projection, viewport and country set in
-`dashboard/map_configs.py`. Regional maps draw **only their own countries and
-territories** as a 50 m-resolution basemap (the same complete ISO country sets
-as the GEO_ETL views), with padded longitude/latitude bounds around every
-country's full borders. Neighbouring countries/areas outside the region are not
-drawn, so their cut-off land does not spill into the left/right edges of the
-frame; the map frame itself is hidden in favour of the shared outer border.
+`config.json` under `maps.areas`; `dashboard/map_configs.py` exposes those
+entries as immutable `MapConfig` objects. Regional maps draw **only their own
+countries and territories** as a 50 m-resolution basemap (the same complete ISO
+country sets as the GEO_ETL views), with padded longitude/latitude bounds
+around every country's full borders. Neighbouring countries/areas outside the
+region are not drawn, so their cut-off land does not spill into the left/right
+edges of the frame; the map frame itself is hidden in favour of the shared
+outer border. The Canada & Greenland map (`ca` key / `phenomenons_ca_vw`)
+covers both `CA` and `GL`.
 
 | Area | Scope / projection | Viewport |
 |------|--------------------|----------|
 | United States | `usa` / `albers usa` (USA-only scope) | automatic |
-| Canada | `world` / `natural earth` | `lon (-143, -50)`, `lat (26, 89)` |
-| Central & South America | `world` / `natural earth` | `lon (-168, 54)`, `lat (-63, 87)` |
+| Canada & Greenland | `world` / `natural earth` | `lon (-146, -8)`, `lat (26, 89)` |
+| Central & South America | `world` / `natural earth` | `lon (-138, 24)`, `lat (-63, 48)` |
 | Europe | `world` / `natural earth` | `lon (-39, 48)`, `lat (25, 83.5)` |
 | Africa | `world` / `natural earth` | `lon (-43, 95)`, `lat (-53, 40.5)` |
 | Asia | `world` / `natural earth` | `lon (23, 149)`, `lat (-20.5, 64.5)` |
@@ -324,7 +328,9 @@ follows the [views-only contract](performance.md).
 | File | Role |
 |------|------|
 | `pages/9_United_States_Map.py` … `pages/17_International_Waters_Map.py` | One thin Streamlit page per area |
-| `dashboard/map_configs.py` | Area metadata: view, page, title, icon, region field, projection, viewport and country basemap set |
+| `config.json` (`maps` section) | Map layout colours/resolutions, phenomenon styles, labels, abbreviations and per-area metadata/viewports/country basemap sets |
+| `model/config/maps_config.py` | Pydantic models for the `maps` config section |
+| `dashboard/map_configs.py` | Builds the immutable `MapConfig` objects from `config.json` |
 | `dashboard/region_names.py` | Full ISO 3166-1 country names (all codes, incl. territories) and first-level region names used in cards and tooltips |
 | `dashboard/phenomenon_map.py` | Shared map query, normalisation, cards, text colour scales, size legend, hover text and Plotly figure |
 | `dashboard/catalog.py` | Builds `MAPS` cards from the area configurations |

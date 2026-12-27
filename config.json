@@ -2,7 +2,7 @@
   "app": {
     "title": "GEO Visual",
     "subtitle": "Interactive dashboards for the GEO geographic-data pipeline",
-    "page_icon": "\ud83c\udf0d",
+    "page_icon": "🌍",
     "layout": "wide",
     "version": "0.1.0"
   },
@@ -20,5 +20,809 @@
     "distribution_max_rows": 250000,
     "map_max_rows": 50000,
     "map_default_min_magnitude": 2.5
+  },
+  "maps": {
+    "resolution": 50,
+    "world_resolution": 110,
+    "height": 680,
+    "margin": 10,
+    "land_color": "#1e293b",
+    "ocean_color": "#0f172a",
+    "country_line_color": "#475569",
+    "subunit_color": "#334155",
+    "frame_color": "#64748b",
+    "frame_width": 1.5,
+    "frame_inset": 0.002,
+    "font_family": "sans serif",
+    "font_size": 13,
+    "font_color": "#e2e8f0",
+    "hover_bgcolor": "#1e293b",
+    "hover_border_color": "#334155",
+    "modebar_bgcolor": "rgba(0,0,0,0)",
+    "modebar_color": "#94a3b8",
+    "modebar_active_color": "#2dd4bf",
+    "phenomenon_order": [
+      "Avalanche",
+      "Drought",
+      "Earthquake",
+      "Fire",
+      "Flood",
+      "Iceberg",
+      "Storm",
+      "Volcano"
+    ],
+    "phenomena": {
+      "Avalanche": {
+        "emoji": "❄️",
+        "metric_name": "size",
+        "metric_unit": "destructive size class",
+        "min_size": 10,
+        "max_size": 20,
+        "colors": [
+          "#e0f2fe",
+          "#38bdf8",
+          "#2563eb"
+        ]
+      },
+      "Drought": {
+        "emoji": "🌵",
+        "metric_name": "area",
+        "metric_unit": "km²",
+        "min_size": 12,
+        "max_size": 22,
+        "colors": [
+          "#fef3c7",
+          "#fbbf24",
+          "#d97706"
+        ]
+      },
+      "Earthquake": {
+        "emoji": "🏚️",
+        "metric_name": "magnitude",
+        "metric_unit": "Mw",
+        "min_size": 6,
+        "max_size": 14,
+        "colors": [
+          "#ede9fe",
+          "#a78bfa",
+          "#7c3aed"
+        ]
+      },
+      "Fire": {
+        "emoji": "🔥",
+        "metric_name": "area",
+        "metric_unit": "km²",
+        "min_size": 9,
+        "max_size": 18,
+        "colors": [
+          "#fef9c3",
+          "#fb923c",
+          "#ef4444"
+        ]
+      },
+      "Flood": {
+        "emoji": "🌊",
+        "metric_name": "discharge",
+        "metric_unit": "m³/s",
+        "min_size": 10,
+        "max_size": 21,
+        "colors": [
+          "#cffafe",
+          "#22d3ee",
+          "#3b82f6"
+        ]
+      },
+      "Iceberg": {
+        "emoji": "🧊",
+        "metric_name": "surface",
+        "metric_unit": "N/m²",
+        "min_size": 13,
+        "max_size": 23,
+        "colors": [
+          "#ecfeff",
+          "#67e8f9",
+          "#06b6d4"
+        ]
+      },
+      "Storm": {
+        "emoji": "⛈️",
+        "metric_name": "wind speed",
+        "metric_unit": "km/h",
+        "min_size": 11,
+        "max_size": 21,
+        "colors": [
+          "#ccfbf1",
+          "#2dd4bf",
+          "#0d9488"
+        ]
+      },
+      "Volcano": {
+        "emoji": "🌋",
+        "metric_name": "vei",
+        "metric_unit": "VEI",
+        "min_size": 12,
+        "max_size": 24,
+        "colors": [
+          "#fde68a",
+          "#fb923c",
+          "#f43f5e"
+        ]
+      }
+    },
+    "default_style": {
+      "emoji": "📍",
+      "metric_name": "metric",
+      "metric_unit": "",
+      "min_size": 8,
+      "max_size": 18,
+      "colors": [
+        "#cbd5e1",
+        "#94a3b8",
+        "#475569"
+      ]
+    },
+    "field_labels": {
+      "area": "Area",
+      "baseline_days": "Baseline days",
+      "baseline_end": "Baseline end",
+      "baseline_start": "Baseline start",
+      "casualties": "Casualties",
+      "damage": "Damage",
+      "depth": "Depth",
+      "direction": "Direction",
+      "discharge": "Discharge",
+      "dist2land": "Distance to land",
+      "exceedance_ratio": "Exceedance ratio",
+      "geometry_count": "Geometry count",
+      "gust": "Gust",
+      "landfall": "Landfall",
+      "magnitude": "Magnitude",
+      "nst": "Stations",
+      "percent_contained": "Percent contained",
+      "pressure": "Pressure",
+      "saffir_simpson": "Saffir-Simpson",
+      "size": "Size",
+      "speed": "Speed",
+      "surface": "Surface",
+      "threshold": "Threshold",
+      "threshold_exceeded": "Threshold exceeded",
+      "vei": "VEI",
+      "vnum": "Volcano number",
+      "wind speed": "Wind speed"
+    },
+    "place_abbreviations": {
+      "DRC": "Democratic Republic of the Congo",
+      "UK": "United Kingdom",
+      "USA": "United States"
+    },
+    "areas": {
+      "us": {
+        "page_path": "pages/9_United_States_Map.py",
+        "nav_label": "United States",
+        "title": "United States phenomenon map",
+        "locations_title": "Phenomenon locations for United States",
+        "icon": "🇺🇸",
+        "scope": "usa",
+        "projection": "albers usa",
+        "region_field": "state_province",
+        "region_label": "Top state",
+        "fallback_region": "United States",
+        "location_phrase": "across the United States",
+        "lon_range": null,
+        "lat_range": null,
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": []
+      },
+      "ca": {
+        "page_path": "pages/10_Canada_Greenland_Map.py",
+        "nav_label": "Canada & Greenland",
+        "title": "Canada & Greenland phenomenon map",
+        "locations_title": "Phenomenon locations for Canada & Greenland",
+        "icon": "🇨🇦",
+        "scope": "world",
+        "projection": "natural earth",
+        "region_field": "state_province",
+        "region_label": "Top province",
+        "fallback_region": "Canada & Greenland",
+        "location_phrase": "across Canada & Greenland",
+        "lon_range": [
+          -146.0,
+          -8.0
+        ],
+        "lat_range": [
+          26.0,
+          89.0
+        ],
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": [
+          "CA",
+          "GL"
+        ]
+      },
+      "cs_amer": {
+        "page_path": "pages/11_Central_South_America_Map.py",
+        "nav_label": "Central & South America",
+        "title": "Central & South America phenomenon map",
+        "locations_title": "Phenomenon locations for Central & South America",
+        "icon": "🌎",
+        "scope": "world",
+        "projection": "natural earth",
+        "region_field": "country_code",
+        "region_label": "Top country",
+        "fallback_region": "Central & South America",
+        "location_phrase": "across Central & South America",
+        "lon_range": [
+          -138.0,
+          24.0
+        ],
+        "lat_range": [
+          -63.0,
+          48.0
+        ],
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": [
+          "AG",
+          "AI",
+          "AR",
+          "AW",
+          "BB",
+          "BL",
+          "BM",
+          "BO",
+          "BQ",
+          "BR",
+          "BS",
+          "BV",
+          "BZ",
+          "CL",
+          "CO",
+          "CR",
+          "CU",
+          "CW",
+          "DM",
+          "DO",
+          "EC",
+          "FK",
+          "GD",
+          "GF",
+          "GP",
+          "GS",
+          "GT",
+          "GY",
+          "HN",
+          "HT",
+          "JM",
+          "KN",
+          "KY",
+          "LC",
+          "MF",
+          "MQ",
+          "MS",
+          "MX",
+          "NI",
+          "PA",
+          "PE",
+          "PM",
+          "PR",
+          "PY",
+          "SR",
+          "SV",
+          "SX",
+          "TC",
+          "TT",
+          "UY",
+          "VC",
+          "VE",
+          "VG",
+          "VI"
+        ]
+      },
+      "europe": {
+        "page_path": "pages/12_Europe_Map.py",
+        "nav_label": "Europe",
+        "title": "Europe phenomenon map",
+        "locations_title": "Phenomenon locations for Europe",
+        "icon": "🇪🇺",
+        "scope": "world",
+        "projection": "natural earth",
+        "region_field": "country_code",
+        "region_label": "Top country",
+        "fallback_region": "Europe",
+        "location_phrase": "across Europe",
+        "lon_range": [
+          -39.0,
+          48.0
+        ],
+        "lat_range": [
+          25.0,
+          83.5
+        ],
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": [
+          "AD",
+          "AL",
+          "AT",
+          "AX",
+          "BA",
+          "BE",
+          "BG",
+          "BY",
+          "CH",
+          "CZ",
+          "DE",
+          "DK",
+          "EE",
+          "ES",
+          "FI",
+          "FO",
+          "FR",
+          "GB",
+          "GG",
+          "GI",
+          "GR",
+          "HR",
+          "HU",
+          "IE",
+          "IM",
+          "IS",
+          "IT",
+          "JE",
+          "LI",
+          "LT",
+          "LU",
+          "LV",
+          "MC",
+          "MD",
+          "ME",
+          "MK",
+          "MT",
+          "NL",
+          "NO",
+          "PL",
+          "PT",
+          "RO",
+          "RS",
+          "SE",
+          "SI",
+          "SJ",
+          "SK",
+          "SM",
+          "UA",
+          "VA",
+          "XK"
+        ]
+      },
+      "africa": {
+        "page_path": "pages/13_Africa_Map.py",
+        "nav_label": "Africa",
+        "title": "Africa phenomenon map",
+        "locations_title": "Phenomenon locations for Africa",
+        "icon": "🌍",
+        "scope": "world",
+        "projection": "natural earth",
+        "region_field": "country_code",
+        "region_label": "Top country",
+        "fallback_region": "Africa",
+        "location_phrase": "across Africa",
+        "lon_range": [
+          -43.0,
+          95.0
+        ],
+        "lat_range": [
+          -53.0,
+          40.5
+        ],
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": [
+          "AO",
+          "BF",
+          "BI",
+          "BJ",
+          "BW",
+          "CD",
+          "CF",
+          "CG",
+          "CI",
+          "CM",
+          "CV",
+          "DJ",
+          "DZ",
+          "EG",
+          "EH",
+          "ER",
+          "ET",
+          "GA",
+          "GH",
+          "GM",
+          "GN",
+          "GQ",
+          "GW",
+          "IO",
+          "KE",
+          "KM",
+          "LR",
+          "LS",
+          "LY",
+          "MA",
+          "MG",
+          "ML",
+          "MR",
+          "MU",
+          "MW",
+          "MZ",
+          "NA",
+          "NE",
+          "NG",
+          "RE",
+          "RW",
+          "SC",
+          "SD",
+          "SH",
+          "SL",
+          "SN",
+          "SO",
+          "SS",
+          "ST",
+          "SZ",
+          "TD",
+          "TF",
+          "TG",
+          "TN",
+          "TZ",
+          "UG",
+          "YT",
+          "ZA",
+          "ZM",
+          "ZW"
+        ]
+      },
+      "asia": {
+        "page_path": "pages/14_Asia_Map.py",
+        "nav_label": "Asia",
+        "title": "Asia phenomenon map",
+        "locations_title": "Phenomenon locations for Asia",
+        "icon": "🌏",
+        "scope": "world",
+        "projection": "natural earth",
+        "region_field": "country_code",
+        "region_label": "Top country",
+        "fallback_region": "Asia",
+        "location_phrase": "across Asia",
+        "lon_range": [
+          23.0,
+          149.0
+        ],
+        "lat_range": [
+          -20.5,
+          64.5
+        ],
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": [
+          "AE",
+          "AF",
+          "AM",
+          "AZ",
+          "BD",
+          "BH",
+          "BN",
+          "BT",
+          "CN",
+          "CY",
+          "GE",
+          "HK",
+          "ID",
+          "IL",
+          "IN",
+          "IQ",
+          "IR",
+          "JO",
+          "JP",
+          "KG",
+          "KH",
+          "KP",
+          "KR",
+          "KW",
+          "KZ",
+          "LA",
+          "LB",
+          "LK",
+          "MM",
+          "MN",
+          "MO",
+          "MV",
+          "MY",
+          "NP",
+          "OM",
+          "PH",
+          "PK",
+          "PS",
+          "QA",
+          "SA",
+          "SG",
+          "SY",
+          "TH",
+          "TJ",
+          "TL",
+          "TM",
+          "TR",
+          "TW",
+          "UZ",
+          "VN",
+          "YE"
+        ]
+      },
+      "aus_oc": {
+        "page_path": "pages/15_Australia_Oceania_Map.py",
+        "nav_label": "Australia & Oceania",
+        "title": "Australia & Oceania phenomenon map",
+        "locations_title": "Phenomenon locations for Australia & Oceania",
+        "icon": "🇦🇺",
+        "scope": "world",
+        "projection": "equirectangular",
+        "region_field": "country_code",
+        "region_label": "Top country",
+        "fallback_region": "Australia & Oceania",
+        "location_phrase": "across Australia & Oceania",
+        "lon_range": [
+          70.0,
+          235.0
+        ],
+        "lat_range": [
+          -72.5,
+          39.0
+        ],
+        "wrap_longitude": true,
+        "rotation": null,
+        "country_codes": [
+          "AS",
+          "AU",
+          "CC",
+          "CK",
+          "CX",
+          "FJ",
+          "FM",
+          "GU",
+          "HM",
+          "KI",
+          "MH",
+          "MP",
+          "NC",
+          "NF",
+          "NR",
+          "NU",
+          "NZ",
+          "PF",
+          "PG",
+          "PN",
+          "PW",
+          "SB",
+          "TK",
+          "TO",
+          "TV",
+          "UM",
+          "VU",
+          "WF",
+          "WS"
+        ]
+      },
+      "ru": {
+        "page_path": "pages/16_Russia_Map.py",
+        "nav_label": "Russia",
+        "title": "Russia phenomenon map",
+        "locations_title": "Phenomenon locations for Russia",
+        "icon": "🇷🇺",
+        "scope": "world",
+        "projection": "orthographic",
+        "region_field": "state_province",
+        "region_label": "Top region",
+        "fallback_region": "Russia",
+        "location_phrase": "across Russia",
+        "lon_range": null,
+        "lat_range": null,
+        "wrap_longitude": false,
+        "rotation": [
+          100.0,
+          60.0
+        ],
+        "country_codes": [
+          "RU"
+        ]
+      },
+      "waters": {
+        "page_path": "pages/17_International_Waters_Map.py",
+        "nav_label": "International waters",
+        "title": "International waters phenomenon map",
+        "locations_title": "Phenomenon locations in international waters",
+        "icon": "🌊",
+        "scope": "world",
+        "projection": "natural earth",
+        "region_field": "place_location",
+        "region_label": "Top area",
+        "fallback_region": "International waters",
+        "location_phrase": "in international waters",
+        "lon_range": null,
+        "lat_range": null,
+        "wrap_longitude": false,
+        "rotation": null,
+        "country_codes": []
+      }
+    }
+  },
+  "timeline": {
+    "palette": [
+      "#2dd4bf",
+      "#fbbf24",
+      "#60a5fa",
+      "#fb7185",
+      "#a78bfa",
+      "#38bdf8"
+    ],
+    "predicted_color": "#f472b6",
+    "metric_name_overrides": {
+      "dist2land": "Distance to Land",
+      "nst": "NST",
+      "vei": "VEI",
+      "vnum": "Volcano Number"
+    },
+    "aggregations": {
+      "mean": {
+        "label": "Mean",
+        "column": "mean_value",
+        "value_format": ".3g",
+        "description": "Mean of all recorded values per snapshot"
+      },
+      "median": {
+        "label": "Median",
+        "column": "median_value",
+        "value_format": ".3g",
+        "description": "Median of all recorded values per snapshot"
+      },
+      "max": {
+        "label": "Maximum",
+        "column": "max_value",
+        "value_format": ".3g",
+        "description": "Highest recorded value per snapshot"
+      },
+      "sum": {
+        "label": "Total",
+        "column": "sum_value",
+        "value_format": ".3g",
+        "description": "Sum of all recorded values per snapshot"
+      },
+      "count": {
+        "label": "Observations",
+        "column": "observation_count",
+        "value_format": ",.0f",
+        "description": "Rows recorded per snapshot"
+      }
+    },
+    "dashboards": {
+      "avalanche": {
+        "page_path": "pages/1_Avalanche_Timeline.py",
+        "nav_label": "Avalanche",
+        "page_title": "Avalanche metrics timeline & distribution",
+        "page_icon": "❄️",
+        "description": "avalanche metrics",
+        "card_description": "Daily snapshots from `geo.metrics_avalanche_vw`: avalanche danger levels, destructive size and any other numeric metric published by GEO_ETL. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled. `danger_level = -1` (no rating) is shown as recorded.",
+        "note_metric": "danger_level",
+        "note": "NAPADS `danger_level = -1` means *no rating*; it is plotted as recorded so off-season snapshots stay visible.",
+        "hidden_metrics": []
+      },
+      "drought": {
+        "page_path": "pages/2_Drought_Timeline.py",
+        "nav_label": "Drought",
+        "page_title": "Drought metrics timeline & distribution",
+        "page_icon": "🌵",
+        "description": "drought metrics",
+        "card_description": "Daily snapshots from `geo.metrics_drought_vw`: drought area and any other numeric metric published by GEO_ETL. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": []
+      },
+      "earthquake": {
+        "page_path": "pages/3_Earthquake_Timeline.py",
+        "nav_label": "Earthquake",
+        "page_title": "Earthquake metrics timeline & distribution",
+        "page_icon": "🏚️",
+        "description": "earthquake metrics",
+        "card_description": "Daily snapshots from `geo.metrics_earthquake_vw`: magnitude, depth, station counts and any other numeric metric published by GEO_ETL. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": [
+          [
+            "magnitude",
+            "mlr"
+          ]
+        ]
+      },
+      "fire": {
+        "page_path": "pages/4_Fire_Timeline.py",
+        "nav_label": "Fire",
+        "page_title": "Fire metrics timeline & distribution",
+        "page_icon": "🔥",
+        "description": "fire metrics",
+        "card_description": "Daily snapshots from `geo.metrics_fire_vw`: burned area, percent contained and any other numeric fire metric published by GEO_ETL. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": [
+          [
+            "geometry_count",
+            null
+          ]
+        ]
+      },
+      "flood": {
+        "page_path": "pages/5_Flood_Timeline.py",
+        "nav_label": "Flood",
+        "page_title": "Flood metrics timeline & distribution",
+        "page_icon": "🌊",
+        "description": "flood metrics",
+        "card_description": "Daily snapshots from `geo.metrics_flood_vw`: discharge, threshold, exceedance ratio and any other numeric flood metric. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": [
+          [
+            "baseline_days",
+            null
+          ],
+          [
+            "magnitude",
+            null
+          ]
+        ]
+      },
+      "iceberg": {
+        "page_path": "pages/6_Iceberg_Timeline.py",
+        "nav_label": "Iceberg",
+        "page_title": "Iceberg metrics timeline & distribution",
+        "page_icon": "🧊",
+        "description": "iceberg metrics",
+        "card_description": "Daily snapshots from `geo.metrics_iceberg_vw`: surface area, geometry counts and any other numeric iceberg metric published by GEO_ETL. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": []
+      },
+      "storm": {
+        "page_path": "pages/7_Storm_Timeline.py",
+        "nav_label": "Storm",
+        "page_title": "Storm metrics timeline & distribution",
+        "page_icon": "⛈️",
+        "description": "storm metrics",
+        "card_description": "Daily snapshots from `geo.metrics_storm_vw`: wind speed, gusts, pressure, direction, landfall, distance to land, geometry counts and any other numeric storm metric. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": []
+      },
+      "volcano": {
+        "page_path": "pages/8_Volcano_Timeline.py",
+        "nav_label": "Volcano",
+        "page_title": "Volcano metrics timeline & distribution",
+        "page_icon": "🌋",
+        "description": "volcano metrics",
+        "card_description": "Daily snapshots from `geo.metrics_volcano_vw`: VEI, Smithsonian volcano number and any other numeric volcano metric. Each metric gets its own timeline and value distribution histogram, with a selectable date range and mean, median, maximum, total or observation-count statistic. Periods without observations are shaded and labelled.",
+        "note_metric": null,
+        "note": null,
+        "hidden_metrics": [
+          [
+            "casualties",
+            "people"
+          ],
+          [
+            "damage",
+            "million USD"
+          ],
+          [
+            "magnitude",
+            null
+          ]
+        ]
+      }
+    }
   }
 }

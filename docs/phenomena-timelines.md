@@ -116,7 +116,7 @@ Every page has the same controls and layout:
 | File | Role |
 |------|------|
 | `pages/4_Fire_Timeline.py` … `pages/8_Volcano_Timeline.py` | Streamlit page entries |
-| `dashboard/fire_timeline.py` … `dashboard/volcano_timeline.py` | Per-view `DashboardConfig` objects |
+| `dashboard/fire_timeline.py` … `dashboard/volcano_timeline.py` | Per-view `DashboardConfig` entries loaded from `config.json` (`timeline.dashboards`) |
 | `dashboard/metrics_timeline.py` | Shared timeline/distribution engine and Plotly figures |
 | `dashboard/catalog.py` | Welcome cards and sidebar metadata |
 | `sql/metrics_distribution.sql` | Shared raw-values query for the histograms |

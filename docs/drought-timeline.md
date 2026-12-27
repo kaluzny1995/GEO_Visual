@@ -138,7 +138,7 @@ GEO_ETL's base or `_etl` tables.
 | File | Role |
 |------|------|
 | `pages/2_Drought_Timeline.py` | Streamlit page entry — page config, shared sidebar, render call |
-| `dashboard/drought_timeline.py` | Drought `DashboardConfig` (view, title, SQL) |
+| `dashboard/drought_timeline.py` | Drought `DashboardConfig` entry loaded from `config.json` (`timeline.dashboards.drought`) and SQL |
 | `dashboard/metrics_timeline.py` | Shared timeline and distribution engine, aggregation metadata and Plotly figures |
 | `dashboard/catalog.py` | Dashboard metadata for the welcome cards and sidebar navigation |
 | `sql/drought_metrics_date_bounds.sql` | Date picker bounds query |

@@ -17,7 +17,7 @@ GEO_Visual/
 │   ├── 7_Storm_Timeline.py                 # Storm dashboard page
 │   ├── 8_Volcano_Timeline.py               # Volcano dashboard page
 │   ├── 9_United_States_Map.py              # United States phenomenon map page
-│   ├── 10_Canada_Map.py                    # Canada phenomenon map page
+│   ├── 10_Canada_Greenland_Map.py          # Canada & Greenland phenomenon map page
 │   ├── 11_Central_South_America_Map.py     # Central & South America map page
 │   ├── 12_Europe_Map.py                    # Europe phenomenon map page
 │   ├── 13_Africa_Map.py                    # Africa phenomenon map page
@@ -28,14 +28,14 @@ GEO_Visual/
 ├── dashboard/
 │   ├── __init__.py
 │   ├── metrics_timeline.py                 # Shared timeline engine and Plotly charts
-│   ├── avalanche_timeline.py               # Avalanche dashboard configuration
-│   ├── drought_timeline.py                 # Drought dashboard configuration
-│   ├── earthquake_timeline.py              # Earthquake dashboard configuration
-│   ├── fire_timeline.py                    # Fire dashboard configuration
-│   ├── flood_timeline.py                   # Flood dashboard configuration
-│   ├── iceberg_timeline.py                 # Iceberg dashboard configuration
-│   ├── storm_timeline.py                   # Storm dashboard configuration
-│   ├── volcano_timeline.py                 # Volcano dashboard configuration
+│   ├── avalanche_timeline.py               # Avalanche dashboard entry (loads config.json + SQL)
+│   ├── drought_timeline.py                 # Drought dashboard entry (loads config.json + SQL)
+│   ├── earthquake_timeline.py              # Earthquake dashboard entry (loads config.json + SQL)
+│   ├── fire_timeline.py                    # Fire dashboard entry (loads config.json + SQL)
+│   ├── flood_timeline.py                   # Flood dashboard entry (loads config.json + SQL)
+│   ├── iceberg_timeline.py                 # Iceberg dashboard entry (loads config.json + SQL)
+│   ├── storm_timeline.py                   # Storm dashboard entry (loads config.json + SQL)
+│   ├── volcano_timeline.py                 # Volcano dashboard entry (loads config.json + SQL)
 │   ├── phenomenon_map.py                   # Shared area map engine
 │   ├── map_configs.py                      # Area view, title, icon, region, projection, viewport and country basemap metadata
 │   ├── region_names.py                     # Full ISO 3166-1 country names (all codes incl. territories) and first-level region names
@@ -60,7 +60,7 @@ GEO_Visual/
 │   ├── metrics_distribution.sql            # Shared raw values query for histograms
 │   ├── phenomenons_map.sql                 # Shared deduplicated area POI query
 │   └── phenomenons_map_date_bounds.sql     # Shared date and category metadata query
-├── config.json                             # App metadata and database pool/query limits
+├── config.json                             # App, database, map and timeline configuration
 ├── error.py                                # QueryTooLargeError
 ├── .streamlit/
 │   └── config.toml                         # Shared Streamlit theme
@@ -75,6 +75,8 @@ GEO_Visual/
 ├── model/
 │   └── config/
 │       ├── app_config.py                   # config.json model
+│       ├── maps_config.py                  # maps section model (areas, phenomena, layout)
+│       ├── timeline_config.py              # timeline section model (palette, aggregations)
 │       └── supabase_config.py              # SUPABASE_DB_* model and connection URL
 ├── provider/
 │   └── supabase_postgres/
@@ -174,6 +176,8 @@ Compose environment, so credentials are never baked into an image layer.
 |------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
 | `app`      | `title`, `subtitle`, `page_icon`, `layout`, `version`                                                                                                                             | Welcome-page header and Streamlit page setup |
 | `database` | `db_schema`, `connect_timeout`, `pool_size`, `max_overflow`, `pool_recycle_seconds`, `max_rows`, `statement_timeout_ms`, `cache_ttl_seconds`, `cache_max_entries`, `connection_status_ttl_seconds`, `distribution_max_rows`, `map_max_rows`, `map_default_min_magnitude` | Schema, connection pool, status cache and query/cache limits |
+| `maps`     | `resolution`, `world_resolution`, `height`, `margin`, `land_color`, `ocean_color`, `country_line_color`, `subunit_color`, `frame_color`, `frame_width`, `frame_inset`, font/hover/modebar colours, `phenomenon_order`, `phenomena`, `default_style`, `field_labels`, `place_abbreviations`, `areas` | Map layout/colours, per-phenomenon styles, labels and per-area metadata, projection, viewport and country basemap set |
+| `timeline` | `palette`, `predicted_color`, `metric_name_overrides`, `aggregations`, `dashboards`                                                                                               | Timeline colour cycle, predicted-series colour, metric label overrides, statistic definitions and per-dashboard page/card metadata, notes and hidden metrics |
 
 The provider enforces TLS (`sslmode=require`) and disables psycopg's prepared-statement
 cache (`prepare_threshold=None`). The Supabase transaction pooler multiplexes clients

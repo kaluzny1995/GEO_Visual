@@ -147,7 +147,7 @@ GEO_ETL's base or `_etl` tables.
 | File | Role |
 |------|------|
 | `pages/3_Earthquake_Timeline.py` | Streamlit page entry — page config, shared sidebar, render call |
-| `dashboard/earthquake_timeline.py` | Earthquake `DashboardConfig` (view, title, SQL) |
+| `dashboard/earthquake_timeline.py` | Earthquake `DashboardConfig` entry loaded from `config.json` (`timeline.dashboards.earthquake`: title, icon, card text, hidden `mlr` series) and SQL |
 | `dashboard/metrics_timeline.py` | Shared timeline and distribution engine, aggregation metadata and Plotly figures |
 | `dashboard/catalog.py` | Dashboard metadata for the welcome cards and sidebar navigation |
 | `sql/earthquake_metrics_date_bounds.sql` | Date picker bounds query |

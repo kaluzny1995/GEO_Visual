@@ -1,4 +1,4 @@
-"""Streamlit page: Canada phenomenon map."""
+"""Streamlit page: Canada & Greenland phenomenon map."""
 
 from dashboard.map_configs import MAP_CONFIGS_BY_KEY
 from dashboard.phenomenon_map import render_map

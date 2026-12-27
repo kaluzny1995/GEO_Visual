@@ -6,6 +6,9 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from model.config.maps_config import MapsSection
+from model.config.timeline_config import TimelineSection
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
 CONFIG_PATH = os.path.join(PROJECT_DIR, "config.json")
@@ -73,12 +76,16 @@ class AppConfig(BaseModel):
     Attributes:
         app: Welcome-page settings.
         database: Database settings.
+        maps: Map rendering settings, phenomena styles and area configs.
+        timeline: Metrics timeline palette, labels, statistics and dashboard metadata.
     """
 
     model_config = ConfigDict(frozen=True)
 
     app: AppSection
     database: DatabaseSection
+    maps: MapsSection = MapsSection()
+    timeline: TimelineSection = TimelineSection()
 
     @staticmethod
     def from_json(path: str | None = None) -> "AppConfig":
