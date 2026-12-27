@@ -91,7 +91,7 @@ def raw_metadata_frame() -> pd.DataFrame:
 def load_frame(config: MapConfig = US_CONFIG) -> pd.DataFrame:
     """Load the raw frame through the real map preparation."""
     with patch.object(phenomenon_map, "cached_query", return_value=raw_map_frame()):
-        return phenomenon_map.load_map_data(config, phenomenon_map.DEFAULT_MIN_MAGNITUDE, START_DATE, END_DATE)
+        return phenomenon_map.load_map_data(config, START_DATE, END_DATE)
 
 
 class TestMapConfigs:
@@ -246,15 +246,15 @@ class TestLoadMapData:
     def test_forwards_the_view_and_filters_and_normalises_intensity(self) -> None:
         """The query is view-specific and each phenomenon is scaled to 0-1."""
         with patch.object(phenomenon_map, "cached_query", return_value=raw_map_frame()) as query:
-            frame = phenomenon_map.load_map_data(US_CONFIG, 2.5, START_DATE, END_DATE)
+            frame = phenomenon_map.load_map_data(US_CONFIG, START_DATE, END_DATE)
 
         sent_query = query.call_args.args[0]
         assert "geo.phenomenons_us_vw" in sent_query
         assert "{view_name}" not in sent_query
+        assert ":min_magnitude" not in sent_query
         query.assert_called_once_with(
             sent_query,
             (
-                ("min_magnitude", 2.5),
                 ("start_date", "2026-11-01"),
                 ("end_date", "2026-11-03"),
             ),
@@ -674,6 +674,7 @@ class TestEveryMapPage:
         assert at.main.date_input[0].value == (START_DATE, END_DATE)
         assert [control.label for control in at.main.multiselect] == ["Phenomena"]
         assert at.main.multiselect[0].value == ["Fire"]
+        assert not at.main.slider
         assert len(at.get("plotly_chart")) == 1
         markdown_values = [markdown.value for markdown in at.main.markdown]
         assert any("area-map-cards" in value for value in markdown_values)
@@ -695,16 +696,17 @@ class TestEveryMapPage:
 class TestUnitedStatesPage:
     """Additional interaction tests on the US map page."""
 
-    def test_page_shows_the_earthquake_threshold(self) -> None:
-        """Earthquake maps expose the magnitude slider."""
+    def test_page_has_no_earthquake_magnitude_slider(self) -> None:
+        """Earthquake maps no longer expose a client-side magnitude slider."""
         with page_patches(US_CONFIG, single_earthquake_frame(), ("Earthquake",)):
             at = AppTest.from_file(
                 str(Path(__file__).resolve().parents[1] / US_CONFIG.page_path), default_timeout=60
             ).run()
 
         assert not at.exception
-        assert [control.label for control in at.main.slider] == ["Minimum earthquake magnitude"]
-        assert at.main.slider[0].value == phenomenon_map.DEFAULT_MIN_MAGNITUDE
+        assert not at.main.slider
+        assert not any("Minimum earthquake magnitude" in control.label for control in at.main.selectbox)
+        assert not any("hidden by the slider" in caption.value for caption in at.caption)
 
     def test_page_passes_the_selected_date_range_to_the_map_query(self) -> None:
         """Changing the date picker forwards the chosen range to the map query."""
@@ -721,7 +723,7 @@ class TestUnitedStatesPage:
             at.main.date_input[0].set_value((selected, selected)).run()
 
         assert not at.exception
-        load.assert_called_with(US_CONFIG, phenomenon_map.DEFAULT_MIN_MAGNITUDE, selected, selected)
+        load.assert_called_with(US_CONFIG, selected, selected)
 
     def test_page_empty_filter_state(self) -> None:
         """Removing every phenomenon leaves a friendly empty state."""

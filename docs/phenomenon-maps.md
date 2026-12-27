@@ -59,11 +59,11 @@ From top to bottom every map page shows:
 
 1. the area icon and dashboard title, plus the view description
 2. **Phenomenon locations for &lt;area&gt;** as a heading directly above the filters
-3. the event date range, phenomenon multi-select and earthquake threshold
+3. the event date range and phenomenon multi-select
 4. one summary card per phenomenon
 5. the framed area map
 6. the emoji marker-size and text-colour legend below the map
-7. the size and earthquake-threshold captions
+7. the size caption
 
 The Plotly figure itself has no title; the locations heading above the filters
 takes that role.
@@ -176,9 +176,10 @@ minimum size and reduced opacity, with neutral tooltip text.
 - **Phenomena** — multi-select containing only the categories present in that
   area view. The date-bounds query also returns the available categories, so no
   empty series appear in the selector.
-- **Minimum earthquake magnitude** — appears when Earthquake is selected.
-  Defaults to **M2.5**; lower it to show smaller earthquakes or raise it to
-  reduce clutter.
+
+Earthquakes below **4 Mw** are filtered out at the ETL table level in GEO_ETL
+(`usgs_earthquake_etl` / `gdacs_event_etl`), so there is no client-side
+earthquake-magnitude slider; the Earthquake layer starts at 4 Mw.
 
 The map query is capped at 50,000 POIs.
 
@@ -244,8 +245,8 @@ WHERE latitude IS NOT NULL
   AND event_start_date IS NOT NULL;
 ```
 
-The map query from `sql/phenomenons_map.sql` binds `:min_magnitude`,
-`:start_date` and `:end_date` and is capped at 50,000 rows:
+The map query from `sql/phenomenons_map.sql` binds `:start_date` and
+`:end_date` and is capped at 50,000 rows:
 
 ```sql
 WITH main_metric AS (
@@ -315,7 +316,7 @@ FROM ranked
 WHERE row_number = 1
   AND (
       event_category <> 'Earthquake'
-      OR (is_main_metric AND metric_value >= :min_magnitude)
+      OR is_main_metric
   )
 ORDER BY event_category, event_start_date DESC NULLS LAST;
 ```

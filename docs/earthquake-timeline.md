@@ -14,7 +14,10 @@ tree.
 
 `geo.metrics_earthquake_vw` is built by GEO_ETL from the observed earthquake rows of
 `geo.union_etl` plus the MLlib predictions for missing dates in
-`geo.prediction_etl`. It unpivots each row into one metric observation:
+`geo.prediction_etl`. Earthquakes below 4 Mw are filtered out at the GEO_ETL
+ETL-table level (`usgs_earthquake_etl` / `gdacs_event_etl`), so only magnitude
+4 Mw and above reach this view and the phenomenon maps. It unpivots each row
+into one metric observation:
 
 | Column              | Meaning                                              |
 |---------------------|------------------------------------------------------|
@@ -27,9 +30,10 @@ tree.
 
 Today the view publishes:
 
-- `magnitude` in `Mw` (the common USGS scale); the rare `mlr` scale is present
-  in the view but hidden by the dashboard configuration because it has only one
-  observation;
+- `magnitude` in `Mw` (the common USGS scale); earthquakes below 4 Mw are
+  filtered out in GEO_ETL at the ETL-table level, so the former sparse `mlr`
+  series (still declared hidden in the dashboard configuration for older data)
+  has no rows left;
 - `depth` in `km`;
 - `nst` in `stations`.
 

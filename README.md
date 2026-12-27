@@ -63,9 +63,10 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
   `geo.phenomenons_<area>_vw` views with event date ranges, emoji markers,
   individually configured marker-size ranges per phenomenon, summary cards with
   POI count, mean main metric and the top state/province/country/area using full
-  names, a framed map area, a geo-specific projection, structured hover metrics,
-  dynamic category filters and an earthquake magnitude threshold; each metric
-  has its own dark-theme text colour scale, the emoji size/text colour legend
+  names, a framed map area, a geo-specific projection, structured hover metrics
+  and dynamic category filters (earthquakes below 4 Mw are filtered at the
+  GEO_ETL table level); each metric has its own dark-theme text colour scale,
+  the emoji size/text colour legend
   sits below each map and the **Phenomenon locations for &lt;area&gt;** heading
   sits above the filters
 - **Shared map engine** — `dashboard/phenomenon_map.py` renders all nine area
@@ -96,8 +97,7 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
 - **Views-only data contract** — dashboard queries read views in the `geo` schema,
   never GEO_ETL's base or `_etl` tables
 - **Parametrized SQL files** — dashboard queries live in `sql/*.sql` with named
-  bind parameters (`:start_date`, `:end_date`, `:min_magnitude`) and are loaded
-  by `utils/sql.py`
+  bind parameters (`:start_date`, `:end_date`) and are loaded by `utils/sql.py`
 - **Connection helpers** — one pooled engine per Streamlit process (`st.cache_resource`),
   a cached connection status with a sidebar **Recheck connection** button, and a
   bounded query cache shared by the dashboard pages
@@ -156,10 +156,11 @@ trade-offs and the guardrails that keep large result sets out of the Streamlit p
 
 Every map supports an event date range, dynamic phenomenon categories, a
 framed geo-specific map, per-phenomenon summary cards, emoji markers whose size
-encodes the normalised main metric, a size/text-colour legend below the map,
-hover details and an earthquake magnitude threshold. Tooltips use full country
-and region names, format the main metric as **Metric: value unit**, show every
-other metric on its own line and hide danger/percentile fields. See
+encodes the normalised main metric, a size/text-colour legend below the map
+and hover details. Earthquakes below 4 Mw are already excluded at the GEO_ETL
+table level. Tooltips use full country and region names, format the main metric
+as **Metric: value unit**, show every other metric on its own line and hide
+danger/percentile fields. See
 [Phenomenon maps](docs/phenomenon-maps.md) for the shared deduplication rules,
 main-metric mapping, per-phenomenon size ranges, text colour scales, projections
 and SQL.

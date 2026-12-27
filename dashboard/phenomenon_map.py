@@ -29,7 +29,6 @@ from utils.sql import load_sql
 logger = logging.getLogger(__name__)
 
 MAPS_CONFIG = AppConfig.from_json().maps
-DEFAULT_MIN_MAGNITUDE: Final = DB_CONFIG.map_default_min_magnitude
 MAP_MAX_ROWS: Final = DB_CONFIG.map_max_rows
 MAP_RESOLUTION: Final = MAPS_CONFIG.resolution
 WORLD_MAP_RESOLUTION: Final = MAPS_CONFIG.world_resolution
@@ -279,7 +278,6 @@ def load_map_metadata(config: MapConfig) -> MapMetadata | None:
 
 def load_map_data(
     config: MapConfig,
-    min_magnitude: float,
     start_date: dt.date,
     end_date: dt.date,
 ) -> pd.DataFrame:
@@ -287,7 +285,6 @@ def load_map_data(
 
     Args:
         config: Area map configuration.
-        min_magnitude: Minimum earthquake magnitude to include.
         start_date: First event start date to include.
         end_date: Last event start date to include (inclusive).
 
@@ -297,7 +294,6 @@ def load_map_data(
     frame = cached_query(
         _map_query(config),
         (
-            ("min_magnitude", min_magnitude),
             ("start_date", start_date.isoformat()),
             ("end_date", end_date.isoformat()),
         ),
@@ -880,23 +876,10 @@ def render_map(config: MapConfig) -> None:
         st.info("Select at least one phenomenon to show on the map.")
         return
 
-    min_magnitude = DEFAULT_MIN_MAGNITUDE
-    if "Earthquake" in selected:
-        slider_column, _ = st.columns([1, 1.6])
-        min_magnitude = slider_column.slider(
-            "Minimum earthquake magnitude",
-            min_value=0.0,
-            max_value=7.0,
-            value=DEFAULT_MIN_MAGNITUDE,
-            step=0.5,
-        )
-
     try:
-        frame = load_map_data(config, min_magnitude, start_date, end_date)
+        frame = load_map_data(config, start_date, end_date)
     except error.QueryTooLargeError:
-        st.error(
-            "The selected map range is too large. Narrow the date range or raise the earthquake magnitude threshold."
-        )
+        st.error("The selected map range is too large. Narrow the date range.")
         return
     except Exception as exc:  # UI boundary: any failure becomes a page message.
         logger.warning("Could not load the %s phenomenon map: %s", config.nav_label, exc)
@@ -918,5 +901,3 @@ def render_map(config: MapConfig) -> None:
         "their native colours; tooltip, card and legend text use the phenomenon's "
         "metric colour scale, and hover shows the actual value."
     )
-    if "Earthquake" in selected:
-        st.caption(f"Earthquakes below magnitude {min_magnitude:.1f} are hidden by the slider.")

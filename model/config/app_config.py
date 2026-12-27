@@ -50,7 +50,6 @@ class DatabaseSection(BaseModel):
         connection_status_ttl_seconds: Sidebar connection-status cache lifetime.
         distribution_max_rows: Row cap for the timeline histogram query.
         map_max_rows: Row cap for an area-map POI query.
-        map_default_min_magnitude: Initial earthquake magnitude filter on maps.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -67,7 +66,6 @@ class DatabaseSection(BaseModel):
     connection_status_ttl_seconds: int = 60
     distribution_max_rows: int = 250_000
     map_max_rows: int = 50_000
-    map_default_min_magnitude: float = 2.5
 
 
 class AppConfig(BaseModel):

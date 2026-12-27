@@ -39,7 +39,6 @@ DEFAULT_DATABASE = {
     "connection_status_ttl_seconds": 60,
     "distribution_max_rows": 250_000,
     "map_max_rows": 50_000,
-    "map_default_min_magnitude": 2.5,
 }
 
 CUSTOM_DATABASE = {
@@ -55,7 +54,6 @@ CUSTOM_DATABASE = {
     "connection_status_ttl_seconds": 15,
     "distribution_max_rows": 10_000,
     "map_max_rows": 5_000,
-    "map_default_min_magnitude": 4.0,
 }
 
 DATABASE_CASES = [

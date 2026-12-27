@@ -1,7 +1,8 @@
 -- One map point per natural-phenomenon event in one area view.
 -- The {view_name} placeholder is filled from the map configuration.
+-- Earthquakes below the ETL-level threshold (4 Mw) are already excluded from
+-- geo.union_etl; this query only requires their main magnitude/Mw metric.
 -- Bind parameters:
---   :min_magnitude  minimum earthquake magnitude to include
 --   :start_date     first event start date to include (inclusive)
 --   :end_date       last event start date to include (inclusive)
 WITH main_metric AS (
@@ -71,6 +72,6 @@ FROM ranked
 WHERE row_number = 1
   AND (
       event_category <> 'Earthquake'
-      OR (is_main_metric AND metric_value >= :min_magnitude)
+      OR is_main_metric
   )
 ORDER BY event_category, event_start_date DESC NULLS LAST;

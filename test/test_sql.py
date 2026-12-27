@@ -63,7 +63,6 @@ SQL_FILE_CASES += [
         "phenomenons_map",
         (
             "{view_name}",
-            ":min_magnitude",
             ":start_date",
             ":end_date",
             "row_number",
@@ -105,6 +104,13 @@ def test_dashboard_queries_are_loaded_from_sql_files(
 ) -> None:
     """The dashboards use the checked-in SQL files, not inline query strings."""
     assert getattr(config, attribute) == sql.load_sql(file_template.format(key=config.key))
+
+
+def test_area_map_query_has_no_earthquake_magnitude_parameter() -> None:
+    """The magnitude threshold lives in GEO_ETL, not in the map query."""
+    text = sql.load_sql("phenomenons_map")
+    assert ":min_magnitude" not in text
+    assert "metric_value >= :min_magnitude" not in text
 
 
 @pytest.mark.parametrize("config", DASHBOARD_CONFIGS)

@@ -18,8 +18,7 @@
     "cache_max_entries": 32,
     "connection_status_ttl_seconds": 60,
     "distribution_max_rows": 250000,
-    "map_max_rows": 50000,
-    "map_default_min_magnitude": 2.5
+    "map_max_rows": 50000
   },
   "maps": {
     "resolution": 50,
